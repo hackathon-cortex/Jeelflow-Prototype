@@ -4,7 +4,7 @@ export const DEMO_GST_RATE = 0.18;
 export const DEMO_FREE_SHIPPING_THRESHOLD = 5000;
 export const DEMO_FLAT_SHIPPING = 250;
 
-function round2(n: number): number {
+export function round2(n: number): number {
   return Math.round((n + Number.EPSILON) * 100) / 100;
 }
 
@@ -13,21 +13,25 @@ function round2(n: number): number {
  * Shared across client summaries and server-side order creation so amounts never drift.
  */
 export function calculateOrderTotals(
-  items: Array<{ demoPrice: number; quantity: number }>
+  items: Array<{ demoPrice: number; quantity: number }>,
+  discountAmount = 0
 ): OrderTotals {
   const subtotal = round2(
     items.reduce((sum, item) => sum + item.demoPrice * item.quantity, 0)
   );
-  const gstAmount = round2(subtotal * DEMO_GST_RATE);
+  const safeDiscount = Math.min(subtotal, Math.max(0, round2(discountAmount)));
+  const taxable = round2(subtotal - safeDiscount);
+  const gstAmount = round2(taxable * DEMO_GST_RATE);
   const shippingAmount =
-    subtotal === 0 || subtotal >= DEMO_FREE_SHIPPING_THRESHOLD
+    taxable === 0 || taxable >= DEMO_FREE_SHIPPING_THRESHOLD
       ? 0
       : DEMO_FLAT_SHIPPING;
-  const totalAmount = round2(subtotal + gstAmount + shippingAmount);
+  const totalAmount = round2(taxable + gstAmount + shippingAmount);
   const amountPaise = Math.round(totalAmount * 100);
 
   return {
     subtotal,
+    discountAmount: safeDiscount,
     gstRate: DEMO_GST_RATE,
     gstAmount,
     shippingAmount,
@@ -47,4 +51,14 @@ export function formatINR(amount: number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
+}
+
+/**
+ * Formats compact INR values (e.g. ₹4.60 L) for dashboard badges.
+ */
+export function formatCompactINR(amount: number): string {
+  if (amount >= 100000) {
+    return `₹${(amount / 100000).toFixed(2)} L`;
+  }
+  return formatINR(amount);
 }

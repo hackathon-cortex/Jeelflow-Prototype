@@ -10,6 +10,8 @@
   --jf-accent: #f7941f;
   --jf-border: #e2e8f0;
   --jf-surface: #f8fafc;
+  --font-poppins: "Poppins";
+  --font-roboto: "Roboto";
 }
 
 body {
@@ -21,6 +23,10 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Crisp industrial scrollbar */

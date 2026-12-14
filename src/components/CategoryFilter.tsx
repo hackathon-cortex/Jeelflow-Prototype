@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { CategoryId, ProductCategory } from "@/types";
+import { ProductCategory } from "@/types";
 
 interface CategoryFilterProps {
   categories: ProductCategory[];
-  selectedCategory: CategoryId | "all";
-  onSelectCategory: (category: CategoryId | "all") => void;
+  selectedCategory: string;
+  onSelectCategory: (category: string) => void;
   countsByCategory: Record<string, number>;
   totalCount: number;
 }

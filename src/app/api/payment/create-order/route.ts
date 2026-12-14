@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { getProductById } from "@/data/products";
+import { ensureSeeded, prisma } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { getEffectiveDealerPrice } from "@/lib/tiers";
 import { calculateOrderTotals } from "@/lib/pricing";
 import { validateCustomerDetails } from "@/lib/validation";
 import { CustomerDetails, PaymentMethodType } from "@/types";
@@ -8,6 +10,7 @@ import { CustomerDetails, PaymentMethodType } from "@/types";
 interface CreateOrderRequestBody {
   items?: Array<{
     productId: string;
+    variantId?: string;
     quantity: number;
     selectedSize?: string;
   }>;
@@ -24,6 +27,7 @@ const VALID_METHODS = new Set<PaymentMethodType>([
 
 export async function POST(request: Request) {
   try {
+    await ensureSeeded();
     const body = (await request.json()) as CreateOrderRequestBody;
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -51,9 +55,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // Resolve prices strictly from server-side authoritative catalogue
+    const activeUser = await getCurrentUser();
+
+    // Resolve prices strictly from server-side Prisma ProductVariant catalogue
     const verifiedItems: Array<{
       productId: string;
+      variantId: string;
       sku: string;
       name: string;
       demoPrice: number;
@@ -62,83 +69,52 @@ export async function POST(request: Request) {
     }> = [];
 
     for (const reqItem of body.items) {
-      const product = getProductById(reqItem.productId);
       const qty = Math.floor(Number(reqItem.quantity));
-      if (!product || !Number.isFinite(qty) || qty < 1 || qty > 999) {
+      if (!Number.isFinite(qty) || qty < 1 || qty > 999) {
         return NextResponse.json(
-          { error: `Invalid product or quantity for item "${reqItem.productId}".` },
+          { error: `Invalid quantity for item "${reqItem.productId}".` },
           { status: 400 }
         );
       }
+
+      const variant = reqItem.variantId
+        ? await prisma.productVariant.findUnique({
+            where: { id: reqItem.variantId },
+            include: { product: true },
+          })
+        : await prisma.productVariant.findFirst({
+            where: { productId: reqItem.productId },
+            include: { product: true },
+            orderBy: { sortOrder: "asc" },
+          });
+
+      if (!variant) {
+        return NextResponse.json(
+          { error: `Invalid product or variant for item "${reqItem.productId}".` },
+          { status: 400 }
+        );
+      }
+
+      const effectivePrice = getEffectiveDealerPrice(
+        variant.demoPrice,
+        activeUser?.role,
+        activeUser?.tierDiscountPct ?? 0
+      );
+
       verifiedItems.push({
-        productId: product.id,
-        sku: product.sku,
-        name: product.name,
-        demoPrice: product.demoPrice,
+        productId: variant.productId,
+        variantId: variant.id,
+        sku: variant.sku,
+        name: variant.product.name,
+        demoPrice: effectivePrice,
         quantity: qty,
-        selectedSize: reqItem.selectedSize,
+        selectedSize: reqItem.selectedSize ?? variant.sizeLabel,
       });
     }
 
     const totals = calculateOrderTotals(verifiedItems);
     const receipt = `jf_rcpt_${Date.now()}`;
 
-    const keyId = process.env.RAZORPAY_KEY_ID?.trim() ?? "";
-    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() ?? "";
-    const isRazorpayConfigured = Boolean(keyId && keySecret);
-
-    if (isRazorpayConfigured) {
-      const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-      const rzpResponse = await fetch("https://api.razorpay.com/v1/orders", {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${authHeader}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          amount: totals.amountPaise,
-          currency: "INR",
-          receipt,
-          notes: {
-            brand: "JeelFlow - R. K. Irrigation Systems Limited",
-            customer_name: customerCheck.normalized.fullName,
-            customer_email: customerCheck.normalized.email,
-            payment_method_choice: body.paymentMethod,
-          },
-        }),
-      });
-
-      const rzpData = (await rzpResponse.json()) as {
-        id?: string;
-        amount?: number;
-        currency?: string;
-        error?: { description?: string };
-      };
-
-      if (!rzpResponse.ok || !rzpData.id) {
-        return NextResponse.json(
-          {
-            error:
-              rzpData.error?.description ??
-              "Razorpay order creation failed. Check RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.",
-          },
-          { status: 502 }
-        );
-      }
-
-      // Return public keyId & orderId only; never expose keySecret
-      return NextResponse.json({
-        mode: "razorpay_test",
-        orderId: rzpData.id,
-        keyId,
-        amountPaise: rzpData.amount ?? totals.amountPaise,
-        currency: rzpData.currency ?? "INR",
-        receipt,
-        totals,
-      });
-    }
-
-    // Demo Mode fallback when Razorpay credentials are not configured
     const demoOrderId = `order_demo_${Date.now()}_${crypto
       .randomBytes(3)
       .toString("hex")}`;
@@ -152,7 +128,7 @@ export async function POST(request: Request) {
       receipt,
       totals,
       demoNotice:
-        "DEMONSTRATION ONLY: Razorpay credentials are not configured. Running in simulated prototype mode.",
+        "DEMONSTRATION ONLY: Running in pitch prototype simulator mode.",
     });
   } catch {
     return NextResponse.json(

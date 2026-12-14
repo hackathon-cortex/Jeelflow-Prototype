@@ -14,60 +14,66 @@ import {
   CustomerDetails,
   OrderResultRecord,
   OrderTotals,
-  Product,
+  ProductDTO,
+  ProductVariantDTO,
 } from "@/types";
 import { calculateOrderTotals } from "@/lib/pricing";
+import { getEffectiveDealerPrice } from "@/lib/tiers";
+import { useAuth } from "@/context/AuthContext";
 
-const CART_STORAGE_KEY = "jeelflow_demo_cart_v1";
+const CART_STORAGE_KEY = "jeelflow_demo_cart_v2";
+const WISHLIST_STORAGE_KEY = "jeelflow_demo_wishlist_v1";
+const COMPARE_STORAGE_KEY = "jeelflow_demo_compare_v1";
 const DRAFT_CUSTOMER_KEY = "jeelflow_demo_checkout_draft_v1";
 const LAST_ORDER_KEY = "jeelflow_demo_last_order_v1";
-const CART_EVENT = "jeelflow-cart-updated";
+const STORE_EVENT = "jeelflow-store-updated";
 const EMPTY_CART: CartItem[] = [];
+const EMPTY_IDS: string[] = [];
 
-let cachedCartRaw: string | null = null;
-let cachedCartParsed: CartItem[] = EMPTY_CART;
-
-function readCartSnapshot(): CartItem[] {
-  if (typeof window === "undefined") return EMPTY_CART;
-  try {
-    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
-    if (raw === cachedCartRaw) return cachedCartParsed;
-    cachedCartRaw = raw;
-    if (!raw) {
-      cachedCartParsed = EMPTY_CART;
-      return cachedCartParsed;
+function makeStoreReader<T>(key: string, fallback: T) {
+  let cachedRaw: string | null = null;
+  let cachedVal: T = fallback;
+  return () => {
+    if (typeof window === "undefined") return fallback;
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (raw === cachedRaw) return cachedVal;
+      cachedRaw = raw;
+      if (!raw) {
+        cachedVal = fallback;
+        return cachedVal;
+      }
+      const parsed = JSON.parse(raw);
+      cachedVal = Array.isArray(parsed) ? (parsed as T) : fallback;
+      return cachedVal;
+    } catch {
+      return fallback;
     }
-    const parsed = JSON.parse(raw);
-    cachedCartParsed = Array.isArray(parsed) ? parsed : EMPTY_CART;
-    return cachedCartParsed;
-  } catch {
-    return EMPTY_CART;
-  }
+  };
 }
 
-function writeCartStorage(nextItems: CartItem[]): void {
+const readCartSnapshot = makeStoreReader<CartItem[]>(CART_STORAGE_KEY, EMPTY_CART);
+const readWishlistSnapshot = makeStoreReader<string[]>(WISHLIST_STORAGE_KEY, EMPTY_IDS);
+const readCompareSnapshot = makeStoreReader<string[]>(COMPARE_STORAGE_KEY, EMPTY_IDS);
+
+function writeStorage<T>(key: string, value: T): void {
   if (typeof window === "undefined") return;
   try {
-    const serialized = JSON.stringify(nextItems);
-    cachedCartRaw = serialized;
-    cachedCartParsed = nextItems;
-    window.localStorage.setItem(CART_STORAGE_KEY, serialized);
-    window.dispatchEvent(new Event(CART_EVENT));
+    window.localStorage.setItem(key, JSON.stringify(value));
+    window.dispatchEvent(new Event(STORE_EVENT));
   } catch {
-    // Ignore storage quota errors
+    // Ignore quota errors
   }
 }
 
-function subscribeCart(callback: () => void): () => void {
+function subscribeStore(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === CART_STORAGE_KEY) callback();
-  };
+  const onStorage = () => callback();
   window.addEventListener("storage", onStorage);
-  window.addEventListener(CART_EVENT, callback);
+  window.addEventListener(STORE_EVENT, callback);
   return () => {
     window.removeEventListener("storage", onStorage);
-    window.removeEventListener(CART_EVENT, callback);
+    window.removeEventListener(STORE_EVENT, callback);
   };
 }
 
@@ -83,16 +89,25 @@ interface ToastMessage {
 
 interface CartContextValue {
   items: CartItem[];
+  wishlistIds: string[];
+  compareIds: string[];
   isHydrated: boolean;
   totalItemsCount: number;
   totals: OrderTotals;
   toast: ToastMessage | null;
   dismissToast: () => void;
   showToast: (text: string, tone?: "success" | "info" | "error") => void;
-  addToCart: (product: Product, quantity?: number, selectedSize?: string) => void;
-  removeFromCart: (productId: string, selectedSize?: string) => void;
-  updateQuantity: (productId: string, quantity: number, selectedSize?: string) => void;
+  addToCart: (
+    product: ProductDTO,
+    variant?: ProductVariantDTO,
+    quantity?: number
+  ) => void;
+  removeFromCart: (variantId: string) => void;
+  updateQuantity: (variantId: string, quantity: number) => void;
   clearCart: () => void;
+  toggleWishlist: (productId: string, productName?: string) => void;
+  toggleCompare: (productId: string, productName?: string) => void;
+  clearCompare: () => void;
   saveCustomerDraft: (customer: CustomerDetails) => void;
   loadCustomerDraft: () => CustomerDetails | null;
   saveOrderResult: (order: OrderResultRecord) => void;
@@ -101,15 +116,22 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-function itemMatches(item: CartItem, productId: string, selectedSize?: string): boolean {
-  return item.productId === productId && (item.selectedSize ?? "") === (selectedSize ?? "");
-}
-
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
   const items = useSyncExternalStore(
-    subscribeCart,
+    subscribeStore,
     readCartSnapshot,
     () => EMPTY_CART
+  );
+  const wishlistIds = useSyncExternalStore(
+    subscribeStore,
+    readWishlistSnapshot,
+    () => EMPTY_IDS
+  );
+  const compareIds = useSyncExternalStore(
+    subscribeStore,
+    readCompareSnapshot,
+    () => EMPTY_IDS
   );
   const isHydrated = useSyncExternalStore(
     subscribeNoop,
@@ -134,12 +156,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const dismissToast = useCallback(() => setToast(null), []);
 
   const addToCart = useCallback(
-    (product: Product, quantity = 1, selectedSize?: string) => {
+    (product: ProductDTO, variant?: ProductVariantDTO, quantity = 1) => {
+      const selectedVariant = variant ?? product.variants[0];
+      if (!selectedVariant) return;
+
       const safeQty = Math.max(1, Math.min(999, Math.floor(quantity)));
-      const resolvedSize = selectedSize ?? product.sizeOptions?.[0];
+      const effectiveUnitPrice = getEffectiveDealerPrice(
+        selectedVariant.demoPrice,
+        user?.role,
+        user?.tierDiscountPct ?? 0
+      );
+
       const current = readCartSnapshot();
-      const existingIndex = current.findIndex((i) =>
-        itemMatches(i, product.id, resolvedSize)
+      const existingIndex = current.findIndex(
+        (i) => i.variantId === selectedVariant.id
       );
 
       let next: CartItem[];
@@ -147,6 +177,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         next = [...current];
         next[existingIndex] = {
           ...next[existingIndex],
+          demoPrice: effectiveUnitPrice,
           quantity: Math.min(999, next[existingIndex].quantity + safeQty),
         };
       } else {
@@ -154,61 +185,105 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           ...current,
           {
             productId: product.id,
-            sku: product.sku,
+            variantId: selectedVariant.id,
+            sku: selectedVariant.sku,
             slug: product.slug,
             name: product.name,
+            categoryId: product.categoryId,
             categoryName: product.categoryName,
             image: product.image,
-            demoPrice: product.demoPrice,
-            unitLabel: product.unitLabel,
-            selectedSize: resolvedSize,
+            demoPrice: effectiveUnitPrice,
+            unitLabel: selectedVariant.unitLabel,
+            selectedSize: selectedVariant.sizeLabel,
             quantity: safeQty,
           },
         ];
       }
-      writeCartStorage(next);
-      showToast(`Added ${safeQty} × ${product.name} to cart`, "success");
+      writeStorage(CART_STORAGE_KEY, next);
+      showToast(
+        `Added ${safeQty} × ${product.name} (${selectedVariant.sizeLabel})`,
+        "success"
+      );
     },
-    [showToast]
+    [showToast, user?.role, user?.tierDiscountPct]
   );
 
   const removeFromCart = useCallback(
-    (productId: string, selectedSize?: string) => {
-      const next = readCartSnapshot().filter(
-        (item) => !itemMatches(item, productId, selectedSize)
-      );
-      writeCartStorage(next);
+    (variantId: string) => {
+      const next = readCartSnapshot().filter((i) => i.variantId !== variantId);
+      writeStorage(CART_STORAGE_KEY, next);
       showToast("Item removed from cart", "info");
     },
     [showToast]
   );
 
-  const updateQuantity = useCallback(
-    (productId: string, quantity: number, selectedSize?: string) => {
-      const safeQty = Math.floor(quantity);
-      const current = readCartSnapshot();
-      const next =
-        safeQty <= 0
-          ? current.filter((item) => !itemMatches(item, productId, selectedSize))
-          : current.map((item) =>
-              itemMatches(item, productId, selectedSize)
-                ? { ...item, quantity: Math.min(999, safeQty) }
-                : item
-            );
-      writeCartStorage(next);
-    },
-    []
-  );
+  const updateQuantity = useCallback((variantId: string, quantity: number) => {
+    const safeQty = Math.floor(quantity);
+    const current = readCartSnapshot();
+    const next =
+      safeQty <= 0
+        ? current.filter((i) => i.variantId !== variantId)
+        : current.map((i) =>
+            i.variantId === variantId
+              ? { ...i, quantity: Math.min(999, safeQty) }
+              : i
+          );
+    writeStorage(CART_STORAGE_KEY, next);
+  }, []);
 
   const clearCart = useCallback(() => {
-    writeCartStorage([]);
+    writeStorage(CART_STORAGE_KEY, []);
+  }, []);
+
+  const toggleWishlist = useCallback(
+    (productId: string, productName?: string) => {
+      const current = readWishlistSnapshot();
+      const exists = current.includes(productId);
+      const next = exists
+        ? current.filter((id) => id !== productId)
+        : [...current, productId];
+      writeStorage(WISHLIST_STORAGE_KEY, next);
+      showToast(
+        exists
+          ? `Removed ${productName ?? "item"} from wishlist`
+          : `Saved ${productName ?? "item"} to wishlist`,
+        exists ? "info" : "success"
+      );
+    },
+    [showToast]
+  );
+
+  const toggleCompare = useCallback(
+    (productId: string, productName?: string) => {
+      const current = readCompareSnapshot();
+      const exists = current.includes(productId);
+      if (exists) {
+        writeStorage(
+          COMPARE_STORAGE_KEY,
+          current.filter((id) => id !== productId)
+        );
+        showToast(`Removed ${productName ?? "item"} from compare`, "info");
+        return;
+      }
+      if (current.length >= 3) {
+        showToast("Compare supports up to 3 products at a time.", "error");
+        return;
+      }
+      writeStorage(COMPARE_STORAGE_KEY, [...current, productId]);
+      showToast(`Added ${productName ?? "item"} to compare (${current.length + 1}/3)`, "success");
+    },
+    [showToast]
+  );
+
+  const clearCompare = useCallback(() => {
+    writeStorage(COMPARE_STORAGE_KEY, []);
   }, []);
 
   const saveCustomerDraft = useCallback((customer: CustomerDetails) => {
     try {
       window.localStorage.setItem(DRAFT_CUSTOMER_KEY, JSON.stringify(customer));
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
   }, []);
 
@@ -225,7 +300,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     try {
       window.localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(order));
     } catch {
-      // Ignore storage errors
+      // Ignore
     }
   }, []);
 
@@ -248,6 +323,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<CartContextValue>(
     () => ({
       items,
+      wishlistIds,
+      compareIds,
       isHydrated,
       totalItemsCount,
       totals,
@@ -258,6 +335,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart,
       updateQuantity,
       clearCart,
+      toggleWishlist,
+      toggleCompare,
+      clearCompare,
       saveCustomerDraft,
       loadCustomerDraft,
       saveOrderResult,
@@ -265,6 +345,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       items,
+      wishlistIds,
+      compareIds,
       isHydrated,
       totalItemsCount,
       totals,
@@ -275,6 +357,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       removeFromCart,
       updateQuantity,
       clearCart,
+      toggleWishlist,
+      toggleCompare,
+      clearCompare,
       saveCustomerDraft,
       loadCustomerDraft,
       saveOrderResult,

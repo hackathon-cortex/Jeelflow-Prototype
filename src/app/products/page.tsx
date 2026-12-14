@@ -1,14 +1,22 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import { getAllCategories, getAllProducts } from "@/lib/catalogue";
 import { ProductsCatalogueClient } from "@/components/ProductsCatalogueClient";
 
 export const metadata: Metadata = {
   title: "Product Catalogue",
   description:
-    "Browse JeelFlow uPVC, cPVC, SWR, HDPE, Agricultural pipes & fittings, and Brass valves with demo pricing.",
+    "Browse JeelFlow & Waterzone uPVC, cPVC, SWR, HDPE, Column pipes, Brass & PTMT fittings, Submersible pumps, and FRP covers.",
 };
 
-export default function ProductsPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ProductsPage() {
+  const [categories, products] = await Promise.all([
+    getAllCategories(),
+    getAllProducts(),
+  ]);
+
   return (
     <Suspense
       fallback={
@@ -17,7 +25,7 @@ export default function ProductsPage() {
         </div>
       }
     >
-      <ProductsCatalogueClient />
+      <ProductsCatalogueClient categories={categories} products={products} />
     </Suspense>
   );
 }

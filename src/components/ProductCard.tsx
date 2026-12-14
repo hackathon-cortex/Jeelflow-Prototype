@@ -2,47 +2,116 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ShoppingCart, Check, ArrowUpRight } from "lucide-react";
-import { Product } from "@/types";
+import Image from "next/image";
+import {
+  ShoppingCart,
+  Check,
+  ArrowUpRight,
+  Heart,
+  Scale,
+  Tag,
+} from "lucide-react";
+import { ProductDTO } from "@/types";
 import { formatINR } from "@/lib/pricing";
+import { getEffectiveDealerPrice, isB2BRole } from "@/lib/tiers";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { QuantitySelector } from "@/components/QuantitySelector";
 
 interface ProductCardProps {
-  product: Product;
+  product: ProductDTO;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
-  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const {
+    addToCart,
+    wishlistIds,
+    compareIds,
+    toggleWishlist,
+    toggleCompare,
+  } = useCart();
+
+  const defaultVariant = product.variants[0];
+  const minListPrice = product.variants.reduce(
+    (min, v) => Math.min(min, v.demoPrice),
+    defaultVariant?.demoPrice ?? 0
+  );
+  const isB2B = isB2BRole(user?.role);
+  const effectivePrice = getEffectiveDealerPrice(
+    minListPrice,
+    user?.role,
+    user?.tierDiscountPct ?? 0
+  );
+
+  const isWishlisted = wishlistIds.includes(product.id);
+  const isCompared = compareIds.includes(product.id);
 
   const handleAdd = () => {
-    addToCart(product, quantity, product.sizeOptions?.[0]);
+    if (!defaultVariant) return;
+    addToCart(product, defaultVariant, quantity);
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-[#0da0d8]/60 hover:shadow-md">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-[#0da0d8]/70 hover:shadow-md">
       {/* Product Image */}
-      <Link
-        href={`/products/${product.slug}`}
-        className="relative flex h-52 items-center justify-center overflow-hidden border-b border-slate-100 bg-slate-50 p-4"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={product.image}
-          alt={product.name}
-          className="max-h-44 w-auto object-contain transition duration-300 group-hover:scale-105"
-        />
-        <span className="absolute left-3 top-3 rounded bg-slate-900/85 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white">
-          {product.sku}
-        </span>
-        <span className="absolute right-3 top-3 rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          {product.demoAvailability}
-        </span>
-      </Link>
+      <div className="relative flex h-52 items-center justify-center overflow-hidden border-b border-slate-100 bg-slate-50 p-4">
+        <Link
+          href={`/products/${product.slug}`}
+          className="flex h-full w-full items-center justify-center"
+        >
+          <Image
+            src={product.image}
+            alt={product.name}
+            width={200}
+            height={176}
+            className="max-h-44 w-auto object-contain transition duration-300 group-hover:scale-105"
+          />
+        </Link>
+
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {product.subBrand === "Waterzone" && (
+            <span className="rounded bg-[#0da0d8] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+              Waterzone
+            </span>
+          )}
+          <span className="rounded bg-slate-900/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-white">
+            {product.variants.length} sizes
+          </span>
+        </div>
+
+        {/* Wishlist & Compare Quick Actions */}
+        <div className="absolute right-3 top-3 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => toggleWishlist(product.id, product.name)}
+            aria-label={isWishlisted ? "Remove from wishlist" : "Save to wishlist"}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+              isWishlisted
+                ? "border-rose-300 bg-rose-50 text-rose-600"
+                : "border-slate-200 bg-white/90 text-slate-500 hover:border-rose-300 hover:text-rose-600"
+            }`}
+          >
+            <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-rose-500" : ""}`} />
+          </button>
+          <button
+            type="button"
+            onClick={() => toggleCompare(product.id, product.name)}
+            aria-label={isCompared ? "Remove from compare" : "Add to compare"}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+              isCompared
+                ? "border-[#0da0d8] bg-[#e6f6fc] text-[#0980ae]"
+                : "border-slate-200 bg-white/90 text-slate-500 hover:border-[#0da0d8] hover:text-[#0980ae]"
+            }`}
+          >
+            <Scale className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
 
       {/* Product Body */}
       <div className="flex flex-1 flex-col p-4">
@@ -51,7 +120,7 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.categoryName}
           </span>
           {product.standardRef && (
-            <span className="text-[11px] font-medium text-slate-400">
+            <span className="truncate text-[11px] font-medium text-slate-400">
               {product.standardRef}
             </span>
           )}
@@ -68,26 +137,50 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.shortDescription}
         </p>
 
-        {/* Demo Price */}
+        {/* Pricing Block */}
         <div className="mt-4 border-t border-slate-100 pt-3">
           <div className="flex items-baseline justify-between gap-2">
             <div>
-              <span className="text-xl font-bold text-slate-900">
-                {formatINR(product.demoPrice)}
-              </span>
-              <span className="ml-1.5 inline-block rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-700 ring-1 ring-amber-200">
-                Demo Price
-              </span>
+              <div className="flex items-baseline gap-2">
+                <span className="text-xl font-bold tabular-nums text-slate-900">
+                  {formatINR(effectivePrice)}
+                </span>
+                {isB2B && effectivePrice < minListPrice && (
+                  <span className="text-xs text-slate-400 line-through tabular-nums">
+                    {formatINR(minListPrice)}
+                  </span>
+                )}
+              </div>
+              {isB2B && user && user.tierDiscountPct > 0 ? (
+                <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-[#e6f6fc] px-1.5 py-0.5 text-[10px] font-bold text-[#0980ae]">
+                  <Tag className="h-2.5 w-2.5" />
+                  {user.tier} {user.role} ({user.tierDiscountPct}% off)
+                </span>
+              ) : (
+                <span className="text-[11px] text-slate-500">
+                  From • {defaultVariant?.sizeLabel}
+                </span>
+              )}
             </div>
+
             <Link
               href={`/products/${product.slug}`}
-              className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-500 hover:text-[#0da0d8]"
+              className="inline-flex items-center gap-0.5 text-xs font-semibold text-slate-600 hover:text-[#0da0d8]"
             >
-              Specs
+              Sizes &amp; Specs
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <p className="mt-0.5 text-[11px] text-slate-500">{product.unitLabel}</p>
+          {defaultVariant && (
+            <p className="mt-1 text-[11px] text-slate-500">
+              {defaultVariant.unitLabel}
+              {isB2B && (
+                <span className="ml-1.5 font-semibold text-amber-700">
+                  • Buy {defaultVariant.bulkMinQty}+ save {defaultVariant.bulkDiscountPct}%
+                </span>
+              )}
+            </p>
+          )}
         </div>
 
         {/* Actions */}

@@ -1,46 +1,52 @@
 import type { Metadata } from "next";
-import { Poppins, Roboto } from "next/font/google";
+import "@fontsource/poppins/500.css";
+import "@fontsource/poppins/600.css";
+import "@fontsource/poppins/700.css";
+import "@fontsource/roboto/400.css";
+import "@fontsource/roboto/500.css";
+import "@fontsource/roboto/700.css";
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-roboto",
-  display: "swap",
-});
+import { DemoUserSwitcher } from "@/components/DemoUserSwitcher";
+import { getCurrentUser, getHeroDemoAccounts } from "@/lib/auth";
+import { getAllCategories } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: {
-    default: "JeelFlow Direct Online Store | Payment Gateway Prototype",
-    template: "%s | JeelFlow Payment Experience",
+    default: "JeelFlow | R. K. Irrigation Systems Limited — Pipes, Fittings & Pumps",
+    template: "%s | JeelFlow — R. K. Irrigation Systems Ltd.",
   },
   description:
-    "Interactive direct-purchase e-commerce and Razorpay payment prototype for JeelFlow — R. K. Irrigation Systems Limited.",
+    "Unified corporate, B2C e-commerce, and B2B dealer platform for JeelFlow — ISO 9001:2015 manufacturer of uPVC, cPVC, SWR, HDPE, Column pipes, Brass fittings & Submersible pumps.",
 };
 
-export default function RootLayout({
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [initialUser, heroAccounts, categories] = await Promise.all([
+    getCurrentUser(),
+    getHeroDemoAccounts(),
+    getAllCategories(),
+  ]);
+
   return (
-    <html lang="en" className={`${poppins.variable} ${roboto.variable}`}>
+    <html lang="en">
       <body className="flex min-h-screen flex-col bg-white text-slate-900">
-        <CartProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </CartProvider>
+        <AuthProvider initialUser={initialUser} heroAccounts={heroAccounts}>
+          <CartProvider>
+            <Navbar categories={categories} />
+            <main className="flex-1">{children}</main>
+            <Footer categories={categories} />
+            <DemoUserSwitcher />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -252,7 +252,7 @@ export function ProductsCatalogueClient({
           </div>
 
           {/* Right Compact Filter Dropdowns */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <select
               aria-label="Filter by brand line"
               value={selectedBrand}

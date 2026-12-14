@@ -9,7 +9,7 @@ import {
   Loader2,
   ShoppingBag,
   AlertCircle,
-  Info,
+  ShieldCheck,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -190,7 +190,7 @@ export default function CheckoutPage() {
           amount: data.amountPaise,
           currency: data.currency ?? "INR",
           name: "JeelFlow — R. K. Irrigation Systems Ltd.",
-          description: "Direct Online Purchase (Test Mode)",
+          description: "Direct Online Purchase",
           order_id: data.orderId,
           prefill: {
             name: validation.normalized.fullName,
@@ -253,7 +253,7 @@ export default function CheckoutPage() {
             totals: data.totals!,
             createdAt: new Date().toISOString(),
             failureReason:
-              resp.error?.description ?? "Razorpay Test payment failed.",
+              resp.error?.description ?? "Payment authorization failed.",
           };
           saveOrderResult(record);
           router.push("/payment/failed");
@@ -263,7 +263,6 @@ export default function CheckoutPage() {
         return;
       }
 
-      // Demo Mode path
       setDemoModalData({
         orderId: data.orderId,
         totals: data.totals,
@@ -336,7 +335,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-12">
+        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-12">
           <ShoppingBag className="mx-auto h-10 w-10 text-slate-400" />
           <h1 className="mt-4 text-xl font-bold text-slate-900">
             No items in cart for checkout
@@ -347,7 +346,7 @@ export default function CheckoutPage() {
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0da0d8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0980ae]"
+            className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#0da0d8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0980ae]"
           >
             Browse Catalogue
           </Link>
@@ -360,16 +359,16 @@ export default function CheckoutPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#0da0d8]">
-            Secure Direct Purchase Flow
+          <p className="text-xs font-bold uppercase tracking-widest text-[#0980ae]">
+            Direct Factory Checkout
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Checkout &amp; Payment
+            Billing &amp; Payment
           </h1>
         </div>
         <Link
           href="/cart"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#0da0d8]"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-[#0980ae]"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Cart
@@ -379,7 +378,7 @@ export default function CheckoutPage() {
       {serverError && (
         <div
           role="alert"
-          className="mt-6 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          className="mt-6 flex items-start gap-2.5 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
         >
           <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-rose-600" />
           <div>
@@ -409,13 +408,11 @@ export default function CheckoutPage() {
 
         {/* Right: Order Summary + Pay CTA */}
         <div className="lg:col-span-5">
-          <div className="sticky top-28 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="sticky top-28 rounded-lg border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-              <h2 className="text-lg font-bold text-slate-900">
-                Order Summary ({totalItemsCount} items)
-              </h2>
-              <span className="rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900">
-                Demo Totals
+              <h2 className="text-lg font-bold text-slate-900">Order Summary</h2>
+              <span className="text-xs font-semibold text-slate-500">
+                {totalItemsCount} {totalItemsCount === 1 ? "unit" : "units"}
               </span>
             </div>
 
@@ -457,17 +454,19 @@ export default function CheckoutPage() {
                 </dd>
               </div>
               <div className="flex justify-between text-slate-600">
-                <dt>Demo GST (18%)</dt>
+                <dt>GST (18%)</dt>
                 <dd className="font-semibold text-slate-900">
                   {formatINR(totals.gstAmount)}
                 </dd>
               </div>
               <div className="flex justify-between text-slate-600">
-                <dt>Shipping Charges (Demo)</dt>
+                <dt>Freight &amp; Handling</dt>
                 <dd className="font-semibold text-slate-900">
-                  {totals.shippingAmount === 0
-                    ? "Free (Demo)"
-                    : formatINR(totals.shippingAmount)}
+                  {totals.shippingAmount === 0 ? (
+                    <span className="text-emerald-700">Free</span>
+                  ) : (
+                    formatINR(totals.shippingAmount)
+                  )}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between border-t border-slate-200 pt-3">
@@ -480,24 +479,23 @@ export default function CheckoutPage() {
               </div>
             </dl>
 
-            <div className="mt-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="mt-4 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#0da0d8]" />
               <span>
-                Final payable amount is recalculated securely on the server via{" "}
-                <code>/api/payment/create-order</code> before initializing
-                payment.
+                Totals and taxes are verified server-side prior to Razorpay
+                checkout authorization.
               </span>
             </div>
 
             <button
               type="submit"
               disabled={isCreatingOrder}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#0da0d8] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0980ae] disabled:opacity-60"
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-[#0da0d8] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#0980ae] disabled:opacity-60"
             >
               {isCreatingOrder ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Initializing Order...
+                  Initializing Payment...
                 </>
               ) : (
                 <>

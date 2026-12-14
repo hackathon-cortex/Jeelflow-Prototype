@@ -4,7 +4,7 @@
   --jf-primary: #0da0d8;
   --jf-primary-dark: #0980ae;
   --jf-primary-light: #e6f6fc;
-  --jf-dark: #0f172a;
+  --jf-dark: #08111d;
   --jf-ink: #1e293b;
   --jf-muted: #64748b;
   --jf-border: #e2e8f0;
@@ -26,6 +26,14 @@ body {
 
 h1, h2, h3, h4, h5, h6, .font-heading {
   font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+}
+
+/* Subtle architectural blueprint grid for industrial hero */
+.bg-engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 .tabular-nums {

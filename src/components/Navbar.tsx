@@ -56,12 +56,11 @@ export function Navbar({ categories }: NavbarProps) {
 
   const isTransparent = isHome && !scrolled && !megaOpen && !mobileOpen;
 
-  const anchorLinks = [
-    { href: "/#about", label: "About" },
-  ];
+  const anchorLinks = [{ href: "/#about", label: "About" }];
 
   return (
     <>
+      {/* Main Navigation Header */}
       <header
         className={`${
           isHome ? "fixed inset-x-0 top-0" : "sticky top-0"
@@ -73,7 +72,7 @@ export function Navbar({ categories }: NavbarProps) {
         onMouseLeave={() => setMegaOpen(false)}
       >
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          {/* Left: Brand + Primary Nav */}
+          {/* Left: Brand + Primary Nav (Home -> About -> Products) */}
           <div className="flex items-center gap-6">
             <Link
               href="/"
@@ -106,8 +105,6 @@ export function Navbar({ categories }: NavbarProps) {
                 Home
               </Link>
 
-              
-
               {anchorLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -124,10 +121,7 @@ export function Navbar({ categories }: NavbarProps) {
                 </Link>
               ))}
 
-              <div
-                className="relative"
-                onMouseEnter={() => setMegaOpen(true)}
-              >
+              <div className="relative" onMouseEnter={() => setMegaOpen(true)}>
                 <Link
                   href="/products"
                   onClick={() => setMegaOpen(false)}
@@ -157,7 +151,7 @@ export function Navbar({ categories }: NavbarProps) {
             />
           </div>
 
-          {/* Right: Phone, Account, Wishlist, Cart */}
+          {/* Right: Phone, Compare, Wishlist, Account, Cart */}
           <div className="flex items-center gap-2">
             <a
               href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
@@ -180,7 +174,7 @@ export function Navbar({ categories }: NavbarProps) {
                     ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
                     : "border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0da0d8] hover:text-[#0980ae]"
                 }`}
-                title="Compare products"
+                title="Compare selected products"
               >
                 <Scale className="h-3.5 w-3.5 text-[#0da0d8]" />
                 <span>{compareIds.length}</span>
@@ -320,13 +314,6 @@ export function Navbar({ categories }: NavbarProps) {
               >
                 Home
               </Link>
-              <Link
-                href="/products"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
-              >
-                Products Catalogue
-              </Link>
               {anchorLinks.map((link) => (
                 <Link
                   key={link.href}
@@ -337,6 +324,13 @@ export function Navbar({ categories }: NavbarProps) {
                   {link.label}
                 </Link>
               ))}
+              <Link
+                href="/products"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100"
+              >
+                Products Catalogue
+              </Link>
               <Link
                 href="/login"
                 onClick={() => setMobileOpen(false)}

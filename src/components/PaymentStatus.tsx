@@ -8,7 +8,6 @@ import {
   Clock,
   RotateCcw,
   ArrowRight,
-  ShieldAlert,
   ShieldCheck,
   ShoppingBag,
 } from "lucide-react";
@@ -43,41 +42,40 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
     );
   }
 
-  const isDemo = !record || record.mode === "demo";
-
   const statusConfig = {
     success: {
-      title: isDemo
-        ? "Demo Payment Completed (Simulation)"
-        : "Payment Confirmed & Verified",
-      subtitle: isDemo
-        ? "This simulated transaction demonstrates a successful Razorpay checkout flow. No real funds were transferred."
-        : "Your Razorpay Test transaction signature was verified on the server.",
-      badge: isDemo ? "DEMO SUCCESS" : "VERIFIED PAID",
+      title: "Order Confirmed & Payment Received",
+      subtitle:
+        "Thank you for ordering from JeelFlow (R. K. Irrigation Systems Limited). Your order reference has been logged for dispatch.",
+      badge: "PAYMENT CONFIRMED",
       icon: CheckCircle2,
       iconBg: "bg-emerald-100 text-emerald-700",
       badgeClass: "bg-emerald-100 text-emerald-800",
+      headerBg: "border-emerald-200 bg-emerald-50 text-emerald-950",
+      headerText: "Razorpay Checkout • Payment Authorized",
     },
     failed: {
-      title: isDemo ? "Demo Payment Failed (Simulation)" : "Payment Failed",
+      title: "Payment Not Completed",
       subtitle:
         record?.failureReason ??
         "The transaction could not be completed. Your cart items and billing details have been preserved so you can retry immediately.",
-      badge: isDemo ? "DEMO FAILED" : "PAYMENT FAILED",
+      badge: "PAYMENT FAILED",
       icon: XCircle,
       iconBg: "bg-rose-100 text-rose-700",
       badgeClass: "bg-rose-100 text-rose-800",
+      headerBg: "border-rose-200 bg-rose-50 text-rose-950",
+      headerText: "Razorpay Checkout • Authorization Declined",
     },
     pending: {
-      title: isDemo
-        ? "Demo Payment Pending (Simulation)"
-        : "Payment Confirmation Pending",
+      title: "Payment Confirmation Pending",
       subtitle:
-        "Awaiting asynchronous bank or UPI confirmation. In production, Razorpay webhooks automatically reconcile pending orders.",
-      badge: isDemo ? "DEMO PENDING" : "PENDING",
+        "Awaiting asynchronous bank or UPI confirmation. Your order status will update once settlement completes.",
+      badge: "PENDING CONFIRMATION",
       icon: Clock,
       iconBg: "bg-amber-100 text-amber-700",
       badgeClass: "bg-amber-100 text-amber-900",
+      headerBg: "border-amber-200 bg-amber-50 text-amber-950",
+      headerText: "Razorpay Checkout • Awaiting Settlement",
     },
   }[expectedStatus];
 
@@ -85,31 +83,13 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        {/* Mode Banner */}
+      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+        {/* Status Top Strip */}
         <div
-          className={`flex items-center gap-2 border-b px-6 py-3 text-xs font-semibold ${
-            isDemo
-              ? "border-amber-200 bg-amber-50 text-amber-950"
-              : "border-emerald-200 bg-emerald-50 text-emerald-950"
-          }`}
+          className={`flex items-center gap-2 border-b px-6 py-3 text-xs font-semibold ${statusConfig.headerBg}`}
         >
-          {isDemo ? (
-            <>
-              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />
-              <span>
-                DEMONSTRATION ONLY — Simulated Prototype Transaction (Not a real
-                commercial payment)
-              </span>
-            </>
-          ) : (
-            <>
-              <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
-              <span>
-                RAZORPAY TEST MODE — Server-verified HMAC-SHA256 transaction
-              </span>
-            </>
-          )}
+          <ShieldCheck className="h-4 w-4 shrink-0" />
+          <span>{statusConfig.headerText}</span>
         </div>
 
         {/* Status Header */}
@@ -142,21 +122,21 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
             </h2>
 
             <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">Order ID</dt>
-                <dd className="mt-0.5 font-mono font-bold text-slate-900 break-all">
+                <dd className="mt-0.5 break-all font-mono font-bold text-slate-900">
                   {record.orderId}
                 </dd>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">Payment ID</dt>
-                <dd className="mt-0.5 font-mono font-bold text-slate-900 break-all">
-                  {record.paymentId ?? "Not generated (Failed)"}
+                <dd className="mt-0.5 break-all font-mono font-bold text-slate-900">
+                  {record.paymentId ?? "Not generated"}
                 </dd>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">Customer Name</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900">
                   {record.customer.fullName}
@@ -166,25 +146,23 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
                 </dd>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">
-                  {expectedStatus === "success"
-                    ? "Amount Paid (Demo)"
-                    : "Order Amount (Demo)"}
+                  {expectedStatus === "success" ? "Amount Paid" : "Order Amount"}
                 </dt>
                 <dd className="mt-0.5 text-lg font-bold text-[#0980ae]">
                   {formatINR(record.totals.totalAmount)}
                 </dd>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">Transaction Status</dt>
                 <dd className="mt-0.5 font-bold uppercase text-slate-900">
-                  {expectedStatus} ({record.mode === "demo" ? "Demo Mode" : "Razorpay Test"})
+                  {expectedStatus}
                 </dd>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+              <div className="rounded-md border border-slate-200 bg-white p-3.5">
                 <dt className="text-xs text-slate-500">Payment Method</dt>
                 <dd className="mt-0.5 font-semibold text-slate-900">
                   {METHOD_DISPLAY[record.paymentMethod] ?? record.paymentMethod}
@@ -194,7 +172,7 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
 
             {/* Ordered Items Summary */}
             {record.items.length > 0 && (
-              <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
+              <div className="mt-6 rounded-md border border-slate-200 bg-white p-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Order Items ({record.items.length})
                 </p>
@@ -221,8 +199,8 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
         ) : (
           <div className="border-t border-slate-200 bg-slate-50 px-6 py-6 text-center text-sm text-slate-600">
             <ShoppingBag className="mx-auto mb-2 h-6 w-6 text-slate-400" />
-            No active transaction record found in this browser session. Place a
-            demo order from Checkout to view live transaction details here.
+            No active transaction record found in this browser session. Place an
+            order from Checkout to view live transaction details here.
           </div>
         )}
 
@@ -231,7 +209,7 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
           {(expectedStatus === "failed" || expectedStatus === "pending") && (
             <Link
               href="/checkout"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0da0d8] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0980ae]"
+              className="inline-flex items-center gap-2 rounded-md bg-[#0da0d8] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0980ae]"
             >
               <RotateCcw className="h-4 w-4" />
               Retry Payment
@@ -240,7 +218,7 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
 
           <Link
             href="/products"
-            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition ${
               expectedStatus === "success"
                 ? "bg-[#0da0d8] text-white hover:bg-[#0980ae]"
                 : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
@@ -252,7 +230,7 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
 
           <Link
             href="/"
-            className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
           >
             Back to Home
           </Link>

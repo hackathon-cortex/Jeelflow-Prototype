@@ -17,11 +17,11 @@ import { getAllCategories } from "@/lib/catalogue";
 
 export const metadata: Metadata = {
   title: {
-    default: "JeelFlow | R. K. Irrigation Systems Limited — Pipes, Fittings & Pumps",
-    template: "%s | JeelFlow — R. K. Irrigation Systems Ltd.",
+    default: "JeelFlow — Direct & B2B Store | R. K. Irrigation Systems Limited",
+    template: "%s | JeelFlow",
   },
   description:
-    "Unified corporate, B2C e-commerce, and B2B dealer platform for JeelFlow — ISO 9001:2015 manufacturer of uPVC, cPVC, SWR, HDPE, Column pipes, Brass fittings & Submersible pumps.",
+    "Official direct-purchase and B2B storefront for JeelFlow & Waterzone uPVC, cPVC, SWR, HDPE, Column pipes, Brass & PTMT fittings, and Submersible pumps by R. K. Irrigation Systems Limited.",
 };
 
 export const dynamic = "force-dynamic";

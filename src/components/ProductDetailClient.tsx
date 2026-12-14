@@ -126,7 +126,7 @@ export function ProductDetailClient({
               {activeVariant && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                   <PackageCheck className="h-3.5 w-3.5" />
-                  In Stock ({activeVariant.stockQty} units demo)
+                  In Stock ({activeVariant.stockQty} units)
                 </span>
               )}
             </div>
@@ -163,7 +163,7 @@ export function ProductDetailClient({
             {product.name}
           </h1>
 
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-500">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs font-medium text-slate-500">
             {product.standardRef && <span>Standard: {product.standardRef}</span>}
             <span>HSN: {product.hsnCode}</span>
             <span>Line: {product.subBrand}</span>
@@ -194,7 +194,7 @@ export function ProductDetailClient({
               <p className="mt-1 text-xs text-slate-600">
                 {activeVariant.unitLabel} • Selected:{" "}
                 <strong className="text-slate-900">{activeVariant.sizeLabel}</strong>{" "}
-                ({activeVariant.pressureClass}) • Exclusive of 18% GST
+                {activeVariant.pressureClass ? `(${activeVariant.pressureClass})` : ""} • Excl. 18% GST
               </p>
             )}
 
@@ -209,7 +209,7 @@ export function ProductDetailClient({
                     href="/login"
                     className="text-xs font-semibold text-[#0980ae] hover:underline"
                   >
-                    Switch to Dealer persona for B2B rates →
+                    Switch to Dealer account for B2B rates →
                   </Link>
                 )}
               </div>
@@ -305,7 +305,7 @@ export function ProductDetailClient({
 
           {/* Description */}
           <div className="mt-6">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900">
               Product Overview
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -315,7 +315,7 @@ export function ProductDetailClient({
 
           {/* Technical Specifications Table (SKU lives ONLY here) */}
           <div className="mt-6">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
+            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900">
               Technical Specifications
             </h2>
             <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">

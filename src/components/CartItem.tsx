@@ -43,7 +43,8 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
 
           {item.selectedSize && (
             <p className="mt-0.5 text-xs text-slate-500">
-              Variant: <span className="font-semibold text-slate-700">{item.selectedSize}</span>
+              Variant:{" "}
+              <span className="font-semibold text-slate-700">{item.selectedSize}</span>
             </p>
           )}
 

@@ -12,6 +12,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import {
   CustomerDetails,
   OrderResultRecord,
@@ -69,6 +70,7 @@ const INITIAL_CUSTOMER: CustomerDetails = {
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const {
     items,
     isHydrated,
@@ -99,10 +101,22 @@ export default function CheckoutPage() {
     if (customerOverrides) return customerOverrides;
     if (isHydrated) {
       const draft = loadCustomerDraft();
-      if (draft) return { ...INITIAL_CUSTOMER, ...draft };
+      if (draft && draft.fullName) return { ...INITIAL_CUSTOMER, ...draft };
+    }
+    if (user) {
+      return {
+        fullName: user.name,
+        email: user.email,
+        phone: user.phone,
+        companyName: user.companyName ?? "",
+        address: user.address,
+        city: user.city,
+        state: user.state,
+        pinCode: user.pinCode,
+      };
     }
     return INITIAL_CUSTOMER;
-  }, [customerOverrides, isHydrated, loadCustomerDraft]);
+  }, [customerOverrides, isHydrated, loadCustomerDraft, user]);
 
   const handleFieldChange = (field: keyof CustomerDetails, value: string) => {
     setCustomerOverrides({ ...customer, [field]: value });
@@ -136,6 +150,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: items.map((i) => ({
             productId: i.productId,
+            variantId: i.variantId,
             quantity: i.quantity,
             selectedSize: i.selectedSize,
           })),

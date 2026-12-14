@@ -1,8 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
-import { PRODUCT_CATEGORIES, PRODUCTS } from "@/data/products";
 import { COMPANY_INFO } from "@/data/company";
+import { getAllCategories, getAllProducts } from "@/lib/catalogue";
 import { ProductGrid } from "@/components/ProductGrid";
 import { SearchBar } from "@/components/SearchBar";
 
@@ -12,7 +13,7 @@ const STANDARDS_LINKS = [
   { code: "IS 14735", label: "SWR Ring-Fit", category: "swr-systems" },
   { code: "IS 4984", label: "HDPE PE-80", category: "hdpe-pipes" },
   { code: "IS 4985", label: "Agriculture PVC", category: "agricultural-pipes-fittings" },
-  { code: "BSP FORGED", label: "Brass Valves & MTA", category: "brass-fittings" },
+  { code: "BSP FORGED", label: "Brass & PTMT", category: "brass-ptmt-fittings" },
 ];
 
 const ENGINEERING_PILLARS = [
@@ -30,9 +31,9 @@ const ENGINEERING_PILLARS = [
   },
   {
     num: "03",
-    title: "Direct Factory Pricing & Tax Invoicing",
+    title: "Direct Factory & B2B Tier Pricing",
     detail:
-      "Transparent ex-works pricing with automated 18% GST calculation and direct dispatch from our Rajkot manufacturing campus.",
+      "Transparent ex-works pricing with automated 18% GST invoicing, dealer slab discounts, and direct dispatch from our Rajkot campus.",
   },
   {
     num: "04",
@@ -42,8 +43,15 @@ const ENGINEERING_PILLARS = [
   },
 ];
 
-export default function HomePage() {
-  const featuredProducts = PRODUCTS.filter((p) => p.featured).slice(0, 6);
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [categories, allProducts] = await Promise.all([
+    getAllCategories(),
+    getAllProducts(),
+  ]);
+
+  const featuredProducts = allProducts.filter((p) => p.featured).slice(0, 6);
 
   return (
     <div>
@@ -61,9 +69,10 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-              Precision uPVC, cPVC, SWR drainage, HDPE pressure lines,
-              agricultural piping, and forged brass valves — engineered in
-              Rajkot and available for direct online ordering.
+              Precision uPVC, cPVC, SWR drainage, HDPE pressure lines, column
+              pipes, forged brass &amp; PTMT valves, and submersible pumping
+              solutions — engineered in Rajkot for direct retail and B2B
+              ordering.
             </p>
 
             <div className="mt-7 max-w-xl">
@@ -79,10 +88,10 @@ export default function HomePage() {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/products?category=brass-fittings"
+                href="/products?category=brass-ptmt-fittings"
                 className="inline-flex items-center gap-2 rounded-md border border-slate-600 bg-transparent px-5 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-400 hover:bg-white/5 hover:text-white"
               >
-                Brass &amp; Valves
+                Brass &amp; PTMT Valves
               </Link>
             </div>
           </div>
@@ -91,11 +100,12 @@ export default function HomePage() {
           <div className="lg:col-span-5">
             <div className="overflow-hidden rounded-lg border border-slate-700/90 bg-[#0d192b] shadow-2xl">
               <div className="relative h-64 w-full sm:h-72">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src="/images/jeelflow/hero-pipes-1.jpg"
-                  alt="JeelFlow Piping Systems Inventory"
-                  className="h-full w-full object-cover"
+                  alt="JeelFlow Industrial Piping Systems"
+                  fill
+                  className="object-cover"
+                  priority
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#08111d] via-[#08111d]/20 to-transparent" />
                 <div className="absolute bottom-3 left-4 right-4 flex items-end justify-between gap-4">
@@ -128,7 +138,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <p className="font-mono text-sm font-bold text-[#0da0d8]">
-                    {PRODUCTS.length} SKUs
+                    {allProducts.length} Lines
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-400">Online Store</p>
                 </div>
@@ -169,7 +179,7 @@ export default function HomePage() {
               Product Architecture
             </p>
             <h2 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-              Shop by Piping System
+              Shop by Piping &amp; Pumping System
             </h2>
           </div>
           <Link
@@ -182,17 +192,18 @@ export default function HomePage() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {PRODUCT_CATEGORIES.map((category, idx) => (
+          {categories.map((category, idx) => (
             <Link
               key={category.id}
               href={`/products?category=${category.id}`}
               className="group flex flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-[#0da0d8] hover:shadow-md"
             >
               <div className="relative flex h-48 items-center justify-center border-b border-slate-100 bg-slate-50 p-5">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={category.image}
                   alt={category.name}
+                  width={150}
+                  height={130}
                   className="max-h-36 w-auto object-contain transition duration-300 group-hover:scale-105"
                 />
                 <span className="absolute left-3.5 top-3.5 font-mono text-xs font-bold text-slate-400">
@@ -206,7 +217,7 @@ export default function HomePage() {
                 <h3 className="mt-1 text-lg font-bold text-slate-900 group-hover:text-[#0980ae]">
                   {category.name}
                 </h3>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">
+                <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">
                   {category.description}
                 </p>
                 <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-bold text-slate-900 group-hover:text-[#0980ae]">
@@ -225,17 +236,17 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-[#0980ae]">
-                Direct Ordering
+                Direct &amp; B2B Selection
               </p>
               <h2 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
-                Featured Pipes, Valves &amp; Fittings
+                Featured Pipes, Valves &amp; Pumps
               </h2>
             </div>
             <Link
               href="/products"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0980ae] hover:underline"
             >
-              Browse All {PRODUCTS.length} Items
+              Browse All {allProducts.length} Products
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -251,11 +262,11 @@ export default function HomePage() {
         <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
           <div className="flex flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-[#08111d] text-white lg:col-span-5">
             <div className="relative h-64 flex-1 sm:h-80">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src="/images/jeelflow/hero-pipes-2.jpg"
                 alt="JeelFlow Pipe Manufacturing & Stockyard"
-                className="h-full w-full object-cover"
+                fill
+                className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#08111d] via-transparent to-transparent" />
             </div>

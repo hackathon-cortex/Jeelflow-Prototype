@@ -1,10 +1,10 @@
 import React from "react";
 import { PackageSearch } from "lucide-react";
-import { Product } from "@/types";
+import { ProductDTO } from "@/types";
 import { ProductCard } from "@/components/ProductCard";
 
 interface ProductGridProps {
-  products: Product[];
+  products: ProductDTO[];
   onResetFilters?: () => void;
 }
 
@@ -17,8 +17,8 @@ export function ProductGrid({ products, onResetFilters }: ProductGridProps) {
           No matching products found
         </h3>
         <p className="mt-1 max-w-md text-sm text-slate-600">
-          Try clearing your search term or switching to another JeelFlow product
-          category.
+          Try clearing your search term, material filter, or switching to another
+          JeelFlow product category.
         </p>
         {onResetFilters && (
           <button

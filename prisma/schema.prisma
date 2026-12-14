@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id                String       @id @default(cuid())
+  customerCode      String       @unique
+  name              String
+  email             String       @unique
+  phone             String
+  role              String       // RETAIL | DEALER | DISTRIBUTOR | ADMIN
+  tier              String       @default("SILVER") // SILVER | GOLD | PLATINUM
+  tierDiscountPct   Float        @default(0)
+  companyName       String?
+  gstin             String?
+  city              String
+  state             String
+  address           String
+  pinCode           String
+  storyNote         String?
+  isHeroDemo        Boolean      @default(false)
+  assignedSchemeIds String       @default("[]")
+  createdAt         DateTime     @default(now())
+
+  orders            Order[]
+  rfqs              RfqRequest[]
+}
+
+model Category {
+  id          String    @id
+  name        String
+  shortName   String
+  description String
+  image       String
+  standards   String
+  sortOrder   Int       @default(0)
+
+  products    Product[]
+}
+
+model Product {
+  id               String           @id
+  slug             String           @unique
+  name             String
+  categoryId       String
+  category         Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  subBrand         String           @default("JeelFlow")
+  shortDescription String
+  description      String
+  image            String
+  standardRef      String?
+  material         String?
+  application      String?
+  hsnCode          String           @default("3917")
+  gstRate          Float            @default(0.18)
+  featured         Boolean          @default(false)
+  specsJson        String
+  createdAt        DateTime         @default(now())
+
+  variants         ProductVariant[]
+}
+
+model ProductVariant {
+  id              String   @id @default(cuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku             String   @unique
+  sizeLabel       String
+  pressureClass   String?
+  unitLabel       String
+  demoPrice       Float
+  stockQty        Int      @default(250)
+  bulkMinQty      Int      @default(100)
+  bulkDiscountPct Float    @default(6)
+  sortOrder       Int      @default(0)
+}
+
+model Order {
+  id                  String      @id @default(cuid())
+  orderNumber         String      @unique
+  customerId          String
+  customer            Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status              String      @default("CONFIRMED") // CONFIRMED | DISPATCHED | DELIVERED | PENDING | FAILED
+  paymentStatus       String      @default("PAID") // PAID | PENDING | FAILED
+  paymentMethod       String      // upi | credit_card | debit_card | net_banking
+  paymentId           String?
+  subtotal            Float
+  discountAmount      Float       @default(0)
+  gstAmount           Float
+  shippingAmount      Float
+  totalAmount         Float
+  shippingAddressJson String
+  createdAt           DateTime    @default(now())
+
+  items               OrderItem[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  variantId   String?
+  sku         String
+  productName String
+  categoryId  String
+  sizeLabel   String?
+  unitPrice   Float
+  quantity    Int
+  lineTotal   Float
+}
+
+model Scheme {
+  id              String  @id
+  code            String  @unique
+  title           String
+  description     String
+  benefitLabel    String
+  ruleType        String  // QUARTERLY_SPEND | LIFETIME_SPEND | ORDER_THRESHOLD
+  thresholdAmount Float
+  targetRoles     String  @default("RETAIL,DEALER,DISTRIBUTOR")
+  isActive        Boolean @default(true)
+}
+
+model RfqRequest {
+  id          String   @id @default(cuid())
+  rfqNumber   String   @unique
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING") // PENDING | QUOTED | CONVERTED
+  notes       String?
+  quotedTotal Float?
+  itemsJson   String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Enquiry {
+  id        String   @id @default(cuid())
+  type      String   @default("GENERAL") // GENERAL | DEALERSHIP | BULK_ORDER | TECHNICAL
+  name      String
+  company   String?
+  email     String
+  phone     String
+  city      String?
+  message   String
+  status    String   @default("NEW") // NEW | IN_REVIEW | RESOLVED
+  createdAt DateTime @default(now())
+}

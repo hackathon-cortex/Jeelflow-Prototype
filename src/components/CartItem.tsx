@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Trash2 } from "lucide-react";
 import { CartItem as CartItemType } from "@/types";
 import { formatINR } from "@/lib/pricing";
@@ -9,8 +10,8 @@ import { QuantitySelector } from "@/components/QuantitySelector";
 
 interface CartItemProps {
   item: CartItemType;
-  onUpdateQuantity: (productId: string, quantity: number, selectedSize?: string) => void;
-  onRemove: (productId: string, selectedSize?: string) => void;
+  onUpdateQuantity: (variantId: string, quantity: number) => void;
+  onRemove: (variantId: string) => void;
 }
 
 export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
@@ -23,10 +24,11 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
           href={`/products/${item.slug}`}
           className="flex h-20 w-20 shrink-0 items-center justify-center rounded-md border border-slate-100 bg-slate-50 p-2"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src={item.image}
             alt={item.name}
+            width={64}
+            height={64}
             className="max-h-16 w-auto object-contain"
           />
         </Link>
@@ -56,8 +58,10 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
           )}
 
           <p className="mt-1 text-xs text-slate-500">
-            Unit Price:{" "}
-            <strong className="text-slate-800">{formatINR(item.demoPrice)}</strong>{" "}
+            Unit Rate:{" "}
+            <strong className="tabular-nums text-slate-800">
+              {formatINR(item.demoPrice)}
+            </strong>{" "}
             <span className="text-[11px]">({item.unitLabel})</span>
           </p>
         </div>
@@ -66,14 +70,12 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
       <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-3 sm:border-t-0 sm:pt-0">
         <QuantitySelector
           quantity={item.quantity}
-          onChange={(qty) =>
-            onUpdateQuantity(item.productId, qty, item.selectedSize)
-          }
+          onChange={(qty) => onUpdateQuantity(item.variantId, qty)}
           label={`Quantity for ${item.name}`}
         />
 
         <div className="min-w-[100px] text-right">
-          <p className="text-sm font-bold text-slate-900 sm:text-base">
+          <p className="text-sm font-bold tabular-nums text-slate-900 sm:text-base">
             {formatINR(lineTotal)}
           </p>
           <p className="text-[11px] text-slate-400">Excl. GST</p>
@@ -81,7 +83,7 @@ export function CartItem({ item, onUpdateQuantity, onRemove }: CartItemProps) {
 
         <button
           type="button"
-          onClick={() => onRemove(item.productId, item.selectedSize)}
+          onClick={() => onRemove(item.variantId)}
           aria-label={`Remove ${item.name} from cart`}
           className="rounded-md p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
         >

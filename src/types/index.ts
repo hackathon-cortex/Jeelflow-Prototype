@@ -4,15 +4,17 @@ export type CategoryId =
   | "swr-systems"
   | "hdpe-pipes"
   | "agricultural-pipes-fittings"
-  | "brass-fittings";
+  | "brass-ptmt-fittings"
+  | "pumps-civil";
 
 export interface ProductCategory {
-  id: CategoryId;
+  id: string;
   name: string;
   shortName: string;
   description: string;
   image: string;
   standards: string;
+  sortOrder: number;
 }
 
 export interface ProductSpecRow {
@@ -20,30 +22,46 @@ export interface ProductSpecRow {
   value: string;
 }
 
-export interface Product {
+export interface ProductVariantDTO {
+  id: string;
+  sku: string;
+  sizeLabel: string;
+  pressureClass: string | null;
+  unitLabel: string;
+  demoPrice: number;
+  stockQty: number;
+  bulkMinQty: number;
+  bulkDiscountPct: number;
+  sortOrder: number;
+}
+
+export interface ProductDTO {
   id: string;
   slug: string;
-  sku: string;
   name: string;
-  categoryId: CategoryId;
+  categoryId: string;
   categoryName: string;
+  subBrand: string;
   shortDescription: string;
   description: string;
   image: string;
-  demoPrice: number;
-  unitLabel: string;
-  demoAvailability: "In Stock" | "Bulk Available" | "Made to Order";
-  featured?: boolean;
-  standardRef?: string;
+  standardRef: string | null;
+  material: string | null;
+  application: string | null;
+  hsnCode: string;
+  gstRate: number;
+  featured: boolean;
   specs: ProductSpecRow[];
-  sizeOptions?: string[];
+  variants: ProductVariantDTO[];
 }
 
 export interface CartItem {
   productId: string;
+  variantId: string;
   sku: string;
   slug: string;
   name: string;
+  categoryId: string;
   categoryName: string;
   image: string;
   demoPrice: number;
@@ -67,6 +85,7 @@ export interface CustomerDetails {
 
 export interface OrderTotals {
   subtotal: number;
+  discountAmount?: number;
   gstRate: number;
   gstAmount: number;
   shippingAmount: number;
@@ -79,6 +98,7 @@ export type PaymentStatusType = "success" | "failed" | "pending";
 
 export interface OrderResultRecord {
   orderId: string;
+  orderNumber?: string;
   paymentId?: string;
   status: PaymentStatusType;
   mode: "demo" | "razorpay_test";

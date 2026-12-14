@@ -1,10 +1,15 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { MapPin, Phone, Mail, ExternalLink, ShieldCheck } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
-import { PRODUCT_CATEGORIES } from "@/data/products";
+import type { ProductCategory } from "@/types";
 
-export function Footer() {
+interface FooterProps {
+  categories: ProductCategory[];
+}
+
+export function Footer({ categories }: FooterProps) {
   return (
     <footer className="mt-20 border-t border-slate-200 bg-[#08111d] text-slate-300">
       {/* Classic Quality & Payment Assurance Strip */}
@@ -36,17 +41,19 @@ export function Footer() {
         {/* Brand Column */}
         <div>
           <div className="inline-block rounded-md bg-white p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src="/images/jeelflow/f_logo-dark.png"
               alt="JeelFlow"
+              width={136}
+              height={36}
               className="h-9 w-auto object-contain"
             />
           </div>
           <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            At JEEL FLOW ({COMPANY_INFO.legalName}), we manufacture complete
-            uPVC, cPVC, SWR, HDPE, and agricultural piping systems engineered
-            since {COMPANY_INFO.foundedYear} ({COMPANY_INFO.certification}).
+            At {COMPANY_INFO.brandName} ({COMPANY_INFO.legalName}), we engineer
+            complete uPVC, cPVC, SWR, HDPE, Column pipes, Brass &amp; PTMT
+            fittings, and submersible pumping systems since{" "}
+            {COMPANY_INFO.foundedYear} ({COMPANY_INFO.certification}).
           </p>
           <a
             href={COMPANY_INFO.websiteUrl}
@@ -62,10 +69,10 @@ export function Footer() {
         {/* Categories */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-widest text-white">
-            Product Categories
+            Product Lines
           </h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
-            {PRODUCT_CATEGORIES.map((cat) => (
+          <ul className="mt-4 space-y-2 text-sm">
+            {categories.map((cat) => (
               <li key={cat.id}>
                 <Link
                   href={`/products?category=${cat.id}`}
@@ -78,39 +85,38 @@ export function Footer() {
           </ul>
         </div>
 
-        {/* Quick Links */}
+        {/* Corporate & Portal Links */}
         <div>
           <h3 className="text-xs font-bold uppercase tracking-widest text-white">
-            Direct Store
+            Company &amp; Store
           </h3>
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 space-y-2 text-sm">
             <li>
-              <Link href="/" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Home
+              <Link href="/about" className="text-slate-400 transition hover:text-[#0da0d8]">
+                About R. K. Irrigation
               </Link>
             </li>
             <li>
               <Link
-                href="/products"
+                href="/infrastructure"
                 className="text-slate-400 transition hover:text-[#0da0d8]"
               >
-                Full Product Catalogue
+                8-Acre Plant &amp; Infrastructure
               </Link>
             </li>
             <li>
-              <Link
-                href="/cart"
-                className="text-slate-400 transition hover:text-[#0da0d8]"
-              >
-                Shopping Cart
+              <Link href="/quality" className="text-slate-400 transition hover:text-[#0da0d8]">
+                Quality &amp; ISO 9001:2015
               </Link>
             </li>
             <li>
-              <Link
-                href="/checkout"
-                className="text-slate-400 transition hover:text-[#0da0d8]"
-              >
-                Online Checkout
+              <Link href="/contact" className="text-slate-400 transition hover:text-[#0da0d8]">
+                Contact &amp; Dealership Enquiry
+              </Link>
+            </li>
+            <li>
+              <Link href="/login" className="text-slate-400 transition hover:text-[#0da0d8]">
+                Dealer &amp; Customer Portal
               </Link>
             </li>
           </ul>
@@ -155,7 +161,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-slate-800/80 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {COMPANY_INFO.brandName} —{" "}
             {COMPANY_INFO.legalName}. All rights reserved.

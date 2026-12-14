@@ -31,7 +31,7 @@ export default function CartPage() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-[#0980ae]">
-            JeelFlow Direct Store
+            JeelFlow Direct &amp; B2B Order
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
             Shopping Cart
@@ -58,8 +58,8 @@ export default function CartPage() {
             Your shopping cart is empty
           </h2>
           <p className="mt-1.5 max-w-md text-sm text-slate-600">
-            Browse JeelFlow uPVC, cPVC, SWR, HDPE, agricultural pipes, or brass
-            fittings to begin your order.
+            Browse JeelFlow uPVC, cPVC, SWR, HDPE, Column pipes, Brass &amp; PTMT
+            fittings, or Submersible pumps to start an order.
           </p>
           <Link
             href="/products"
@@ -74,7 +74,7 @@ export default function CartPage() {
           <div className="space-y-4 lg:col-span-8">
             {items.map((item) => (
               <CartItem
-                key={`${item.productId}-${item.selectedSize ?? "default"}`}
+                key={item.variantId || `${item.productId}-${item.selectedSize ?? "default"}`}
                 item={item}
                 onUpdateQuantity={updateQuantity}
                 onRemove={removeFromCart}

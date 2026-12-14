@@ -21,11 +21,11 @@ const roboto = Roboto({
 
 export const metadata: Metadata = {
   title: {
-    default: "JeelFlow Direct Online Store | Payment Gateway Prototype",
-    template: "%s | JeelFlow Payment Experience",
+    default: "JeelFlow — Direct Online Store | R. K. Irrigation Systems Limited",
+    template: "%s | JeelFlow",
   },
   description:
-    "Interactive direct-purchase e-commerce and Razorpay payment prototype for JeelFlow — R. K. Irrigation Systems Limited.",
+    "Official direct-purchase storefront for JeelFlow uPVC, cPVC, SWR, HDPE, agricultural piping systems, and forged brass fittings by R. K. Irrigation Systems Limited.",
 };
 
 export default function RootLayout({

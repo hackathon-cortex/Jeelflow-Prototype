@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       status: "failed",
       mode: "demo",
       orderId,
-      error: "DEMONSTRATION ONLY: Simulated payment declined by issuer/UPI.",
+      error: "Payment declined by issuer or UPI. Please try again or choose another payment method.",
     });
   } catch {
     return NextResponse.json(

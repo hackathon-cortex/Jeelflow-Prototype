@@ -32,7 +32,7 @@ export interface Product {
   image: string;
   demoPrice: number;
   unitLabel: string;
-  demoAvailability: "In Stock (Demo)" | "Bulk Stock (Demo)" | "Made to Order (Demo)";
+  demoAvailability: "In Stock" | "Bulk Available" | "Made to Order";
   featured?: boolean;
   standardRef?: string;
   specs: ProductSpecRow[];

@@ -1,31 +1,41 @@
 import React from "react";
 import Link from "next/link";
-import { MapPin, Phone, Mail, ExternalLink, ShieldAlert } from "lucide-react";
+import { MapPin, Phone, Mail, ExternalLink, ShieldCheck } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import { PRODUCT_CATEGORIES } from "@/data/products";
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-[#0b1220] text-slate-300">
-      {/* Prototype Disclaimer Strip */}
-      <div className="border-b border-slate-800 bg-[#111b2e]">
-        <div className="mx-auto flex max-w-7xl items-start gap-3 px-4 py-3 text-xs text-slate-300 sm:items-center sm:px-6 lg:px-8">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#f7941f] sm:mt-0" />
-          <p>
-            <strong className="text-white">Client Approval Prototype:</strong>{" "}
-            This application is an independent e-commerce &amp; Razorpay payment
-            experience prototype for{" "}
-            <strong className="text-white">{COMPANY_INFO.legalName}</strong>.
-            Displayed prices, stock statuses, GST &amp; freight calculations are
-            clearly labelled sample figures for demonstration only.
-          </p>
+    <footer className="mt-20 border-t border-slate-200 bg-[#08111d] text-slate-300">
+      {/* Classic Quality & Payment Assurance Strip */}
+      <div className="border-b border-slate-800 bg-[#0d192b]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 text-xs text-slate-300 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0da0d8]" />
+            <span>
+              <strong className="text-white">ISO 9001:2015 Certified</strong> •
+              ASTM &amp; IS Standard Piping Systems
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold tracking-wide text-slate-400">
+            <span className="text-slate-300">Secured by Razorpay:</span>
+            <span className="rounded border border-slate-700 bg-slate-900/80 px-2 py-0.5 text-slate-200">
+              UPI
+            </span>
+            <span className="rounded border border-slate-700 bg-slate-900/80 px-2 py-0.5 text-slate-200">
+              VISA / Mastercard / RuPay
+            </span>
+            <span className="rounded border border-slate-700 bg-slate-900/80 px-2 py-0.5 text-slate-200">
+              Net Banking
+            </span>
+          </div>
         </div>
       </div>
 
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
         {/* Brand Column */}
         <div>
-          <div className="inline-block rounded-lg bg-white p-2">
+          <div className="inline-block rounded-md bg-white p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/jeelflow/f_logo-dark.png"
@@ -44,14 +54,14 @@ export function Footer() {
             rel="noopener noreferrer"
             className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0da0d8] hover:underline"
           >
-            Visit Official Website (jeelflow.com)
+            jeelflow.com
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
 
         {/* Categories */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-white">
             Product Categories
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
@@ -70,13 +80,13 @@ export function Footer() {
 
         {/* Quick Links */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-            Shopping &amp; Checkout
+          <h3 className="text-xs font-bold uppercase tracking-widest text-white">
+            Direct Store
           </h3>
           <ul className="mt-4 space-y-2.5 text-sm">
             <li>
               <Link href="/" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Home / Storefront
+                Home
               </Link>
             </li>
             <li>
@@ -84,7 +94,7 @@ export function Footer() {
                 href="/products"
                 className="text-slate-400 transition hover:text-[#0da0d8]"
               >
-                Complete Product Catalogue
+                Full Product Catalogue
               </Link>
             </li>
             <li>
@@ -100,7 +110,7 @@ export function Footer() {
                 href="/checkout"
                 className="text-slate-400 transition hover:text-[#0da0d8]"
               >
-                Direct Online Checkout (Razorpay)
+                Online Checkout
               </Link>
             </li>
           </ul>
@@ -108,7 +118,7 @@ export function Footer() {
 
         {/* Contact Info */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-white">
             Registered Works &amp; Contact
           </h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
@@ -148,9 +158,9 @@ export function Footer() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
           <p>
             © {new Date().getFullYear()} {COMPANY_INFO.brandName} —{" "}
-            {COMPANY_INFO.legalName}. Prototype for Client Review.
+            {COMPANY_INFO.legalName}. All rights reserved.
           </p>
-          <p>Proposed Gateway: Razorpay Standard Checkout (Demo / Test Mode)</p>
+          <p>{COMPANY_INFO.hours}</p>
         </div>
       </div>
     </footer>

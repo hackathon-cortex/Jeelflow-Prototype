@@ -30,8 +30,8 @@ export default function CartPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#0da0d8]">
-            Direct Purchase Prototype
+          <p className="text-xs font-bold uppercase tracking-widest text-[#0980ae]">
+            JeelFlow Direct Store
           </p>
           <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">
             Shopping Cart
@@ -41,7 +41,7 @@ export default function CartPage() {
           <button
             type="button"
             onClick={clearCart}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
           >
             <Trash className="h-3.5 w-3.5" />
             Clear Cart
@@ -50,7 +50,7 @@ export default function CartPage() {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
+        <div className="mt-10 flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#e6f6fc] text-[#0da0d8]">
             <ShoppingBag className="h-7 w-7" />
           </div>
@@ -59,12 +59,11 @@ export default function CartPage() {
           </h2>
           <p className="mt-1.5 max-w-md text-sm text-slate-600">
             Browse JeelFlow uPVC, cPVC, SWR, HDPE, agricultural pipes, or brass
-            fittings and add items to test the checkout &amp; Razorpay payment
-            flow.
+            fittings to begin your order.
           </p>
           <Link
             href="/products"
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#0da0d8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0980ae]"
+            className="mt-6 inline-flex items-center gap-2 rounded-md bg-[#0da0d8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0980ae]"
           >
             Browse Product Catalogue
             <ArrowRight className="h-4 w-4" />

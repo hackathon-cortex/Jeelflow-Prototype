@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, SlidersHorizontal, Info } from "lucide-react";
+import { ArrowUpDown, SlidersHorizontal, ShieldCheck } from "lucide-react";
 import { CategoryId } from "@/types";
 import { PRODUCT_CATEGORIES, PRODUCTS } from "@/data/products";
 import { CategoryFilter } from "@/components/CategoryFilter";
@@ -86,7 +86,9 @@ export function ProductsCatalogueClient() {
         break;
       case "featured":
       default:
-        sorted.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+        sorted.sort(
+          (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+        );
         break;
     }
     return sorted;
@@ -101,13 +103,15 @@ export function ProductsCatalogueClient() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       {/* Page Header */}
       <div className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#0da0d8]">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#0980ae]">
           JeelFlow Industrial Catalogue
         </p>
         <div className="mt-1 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              {activeCategoryObj ? activeCategoryObj.name : "All Pipes, Fittings & Valves"}
+              {activeCategoryObj
+                ? activeCategoryObj.name
+                : "All Pipes, Fittings & Valves"}
             </h1>
             <p className="mt-1 max-w-2xl text-sm text-slate-600">
               {activeCategoryObj
@@ -115,11 +119,10 @@ export function ProductsCatalogueClient() {
                 : "Browse JeelFlow piping systems, fittings, agricultural pipes, and forged brass components."}
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            <Info className="h-4 w-4 shrink-0 text-amber-600" />
+          <div className="inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-700">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0da0d8]" />
             <span>
-              <strong>Sample Prices:</strong> Clearly labelled demo rates for
-              prototype approval.
+              <strong>ISO 9001:2015 Certified</strong> • GST Invoice Included
             </span>
           </div>
         </div>
@@ -131,7 +134,7 @@ export function ProductsCatalogueClient() {
           <button
             type="button"
             onClick={() => setMobileFilterOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
+            className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
           >
             <SlidersHorizontal className="h-4 w-4 text-[#0da0d8]" />
             Categories
@@ -148,7 +151,8 @@ export function ProductsCatalogueClient() {
 
         <div className="flex items-center justify-between gap-3 sm:justify-end">
           <span className="text-xs font-medium text-slate-500">
-            Showing <strong className="text-slate-900">{filteredProducts.length}</strong>{" "}
+            Showing{" "}
+            <strong className="text-slate-900">{filteredProducts.length}</strong>{" "}
             of {PRODUCTS.length} items
           </span>
           <div className="flex items-center gap-2">
@@ -160,11 +164,11 @@ export function ProductsCatalogueClient() {
               id="catalogue-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-[#0da0d8] focus:outline-none focus:ring-2 focus:ring-[#0da0d8]/20"
+              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-[#0da0d8] focus:outline-none focus:ring-2 focus:ring-[#0da0d8]/20"
             >
               <option value="featured">Sort: Featured</option>
-              <option value="price-asc">Demo Price: Low to High</option>
-              <option value="price-desc">Demo Price: High to Low</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
               <option value="name-asc">Name: A to Z</option>
             </select>
           </div>

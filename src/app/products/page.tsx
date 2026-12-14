@@ -5,7 +5,7 @@ import { ProductsCatalogueClient } from "@/components/ProductsCatalogueClient";
 export const metadata: Metadata = {
   title: "Product Catalogue",
   description:
-    "Browse JeelFlow uPVC, cPVC, SWR, HDPE, Agricultural pipes & fittings, and Brass valves with demo pricing.",
+    "Browse JeelFlow uPVC, cPVC, SWR, HDPE, agricultural pipes & fittings, and forged brass valves.",
 };
 
 export default function ProductsPage() {

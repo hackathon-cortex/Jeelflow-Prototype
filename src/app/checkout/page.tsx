@@ -436,8 +436,7 @@ export default function CheckoutPage() {
                     <div>
                       <p className="font-semibold text-slate-900">{item.name}</p>
                       <p className="text-xs text-slate-500">
-                        {item.sku}
-                        {item.selectedSize ? ` • ${item.selectedSize}` : ""} • Qty:{" "}
+                        {item.selectedSize ? `${item.selectedSize} • ` : ""}Qty:{" "}
                         {item.quantity}
                       </p>
                     </div>

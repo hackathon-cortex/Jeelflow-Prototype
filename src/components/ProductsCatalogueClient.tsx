@@ -4,16 +4,8 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowUpDown,
-  SlidersHorizontal,
-  Scale,
-  Heart,
-  X,
-  Check,
-} from "lucide-react";
-import { CategoryId, ProductCategory, ProductDTO } from "@/types";
-import { CategoryFilter } from "@/components/CategoryFilter";
+import { Scale, Heart, X, Check } from "lucide-react";
+import { ProductCategory, ProductDTO } from "@/types";
 import { ProductGrid } from "@/components/ProductGrid";
 import { SearchBar } from "@/components/SearchBar";
 import { useCart } from "@/context/CartContext";
@@ -22,6 +14,16 @@ import { formatINR } from "@/lib/pricing";
 import { getEffectiveDealerPrice } from "@/lib/tiers";
 
 type SortOption = "featured" | "price-asc" | "price-desc" | "name-asc";
+
+const CHIP_LABELS: Record<string, string> = {
+  "upvc-pipes-fittings": "uPVC",
+  "cpvc-pipes-fittings": "cPVC",
+  "swr-systems": "SWR",
+  "hdpe-pipes": "HDPE",
+  "agricultural-pipes-fittings": "Agricultural & Column",
+  "brass-ptmt-fittings": "Brass & PTMT",
+  "pumps-civil": "Submersible Pumps & FRP",
+};
 
 interface ProductsCatalogueClientProps {
   categories: ProductCategory[];
@@ -35,8 +37,14 @@ export function ProductsCatalogueClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const { wishlistIds, compareIds, toggleCompare, clearCompare, addToCart } =
-    useCart();
+  const {
+    wishlistIds,
+    compareIds,
+    isHydrated,
+    toggleCompare,
+    clearCompare,
+    addToCart,
+  } = useCart();
 
   const validCategoryIds = useMemo(
     () => new Set(categories.map((c) => c.id)),
@@ -46,8 +54,8 @@ export function ProductsCatalogueClient({
   const rawCategory = searchParams.get("category") ?? "all";
   const mappedCategory =
     rawCategory === "brass-fittings" ? "brass-ptmt-fittings" : rawCategory;
-  const selectedCategory: CategoryId | "all" = validCategoryIds.has(mappedCategory)
-    ? (mappedCategory as CategoryId)
+  const selectedCategory: string = validCategoryIds.has(mappedCategory)
+    ? mappedCategory
     : "all";
 
   const searchQuery = searchParams.get("q") ?? "";
@@ -56,7 +64,6 @@ export function ProductsCatalogueClient({
   const [selectedMaterial, setSelectedMaterial] = useState<string>("all");
   const [selectedBrand, setSelectedBrand] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
-  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [compareModalOpen, setCompareModalOpen] = useState(false);
 
   const materials = useMemo(() => {
@@ -90,7 +97,6 @@ export function ProductsCatalogueClient({
 
   const handleSelectCategory = (cat: string) => {
     updateUrlParams(cat, searchQuery);
-    setMobileFilterOpen(false);
   };
 
   const handleSearchChange = (q: string) => {
@@ -172,178 +178,147 @@ export function ProductsCatalogueClient({
       : categories.find((c) => c.id === selectedCategory);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
       {/* Page Header */}
-      <div className="border-b border-slate-200 pb-6">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#0da0d8]">
-          JeelFlow &amp; Waterzone Catalogue
-        </p>
-        <div className="mt-1 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">
-              {wishlistOnly
-                ? "Saved Wishlist Products"
-                : activeCategoryObj
-                ? activeCategoryObj.name
-                : "Pipes, Fittings, Brass Valves & Pumps"}
-            </h1>
-            <p className="mt-1 max-w-2xl text-sm text-slate-600">
-              {activeCategoryObj
-                ? activeCategoryObj.description
-                : "Browse the complete JeelFlow portfolio across 7 industrial, agricultural, and plumbing lines with multi-size SKU variants."}
-            </p>
-          </div>
+      <div className="flex flex-col justify-between gap-6 pb-8 md:flex-row md:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#0da0d8]">
+            JeelFlow &amp; Waterzone Catalogue
+          </p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {wishlistOnly
+              ? "Saved Wishlist Products"
+              : activeCategoryObj
+              ? activeCategoryObj.name
+              : "All Pipes, Fittings, Brass Valves & Pumps"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-slate-600">
+            {activeCategoryObj
+              ? `${activeCategoryObj.description} (${activeCategoryObj.standards})`
+              : "Browse our full range of piping systems, forged brass & PTMT hardware, and submersible pumps."}
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => updateUrlParams(selectedCategory, searchQuery, !wishlistOnly)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${
-                wishlistOnly
-                  ? "border-rose-300 bg-rose-50 text-rose-700"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
-            >
-              <Heart className={`h-3.5 w-3.5 ${wishlistOnly ? "fill-rose-500" : ""}`} />
-              Wishlist ({wishlistIds.length})
-            </button>
-            {compareIds.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setCompareModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-2 text-xs font-bold text-white hover:bg-slate-800"
-              >
-                <Scale className="h-3.5 w-3.5 text-[#0da0d8]" />
-                Compare ({compareIds.length}/3)
-              </button>
-            )}
-          </div>
+        <div className="w-full md:w-80">
+          <SearchBar
+            value={searchQuery}
+            onSearchChange={handleSearchChange}
+            navigateOnSubmit={false}
+            placeholder="Search products, ASTM/IS..."
+          />
         </div>
       </div>
 
-      {/* Controls Bar */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-1 flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileFilterOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 lg:hidden"
+      {/* Sticky Horizontal Category Chip Bar + Compact Right Dropdowns */}
+      <div className="sticky top-[68px] z-30 -mx-4 border-y border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Scrollable Category Chips */}
+          <div
+            className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5"
+            role="tablist"
+            aria-label="Product categories"
           >
-            <SlidersHorizontal className="h-4 w-4 text-[#0da0d8]" />
-            Filters
-          </button>
-          <div className="w-full max-w-md">
-            <SearchBar
-              value={searchQuery}
-              onSearchChange={handleSearchChange}
-              navigateOnSubmit={false}
-              placeholder="Search name, SKU (e.g. JF-COL), ASTM/IS..."
-            />
-          </div>
-        </div>
+            <button
+              type="button"
+              onClick={() => handleSelectCategory("all")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                selectedCategory === "all"
+                  ? "bg-[#0f172a] text-white shadow-xs"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              All ({products.length})
+            </button>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-          <span className="text-xs font-medium text-slate-500">
-            Showing <strong className="text-slate-900">{filteredProducts.length}</strong>{" "}
-            of {products.length} products
-          </span>
-          <div className="flex items-center gap-2">
-            <ArrowUpDown className="h-4 w-4 text-slate-400" />
-            <label htmlFor="catalogue-sort" className="sr-only">
-              Sort products
-            </label>
+            {categories.map((cat) => {
+              const active = selectedCategory === cat.id;
+              const label = CHIP_LABELS[cat.id] ?? cat.shortName;
+              const count = countsByCategory[cat.id] ?? 0;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => handleSelectCategory(cat.id)}
+                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "bg-[#0f172a] text-white shadow-xs"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {label} ({count})
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Right Compact Filter Dropdowns */}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <select
-              id="catalogue-sort"
+              aria-label="Filter by brand line"
+              value={selectedBrand}
+              onChange={(e) => setSelectedBrand(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#0da0d8] focus:bg-white focus:outline-none"
+            >
+              <option value="all">Brand: All</option>
+              <option value="JeelFlow">JeelFlow</option>
+              <option value="Waterzone">Waterzone</option>
+            </select>
+
+            <select
+              aria-label="Filter by material"
+              value={selectedMaterial}
+              onChange={(e) => setSelectedMaterial(e.target.value)}
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#0da0d8] focus:bg-white focus:outline-none"
+            >
+              <option value="all">Material: All</option>
+              {materials.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Sort products"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:border-[#0da0d8] focus:outline-none focus:ring-2 focus:ring-[#0da0d8]/20"
+              className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 focus:border-[#0da0d8] focus:bg-white focus:outline-none"
             >
               <option value="featured">Sort: Featured</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="name-asc">Name: A to Z</option>
             </select>
+
+            <button
+              type="button"
+              onClick={() => updateUrlParams(selectedCategory, searchQuery, !wishlistOnly)}
+              className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                wishlistOnly
+                  ? "border-rose-300 bg-rose-50 text-rose-700"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${wishlistOnly ? "fill-rose-500" : ""}`} />
+              <span>{isHydrated ? wishlistIds.length : 0}</span>
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Main Content Layout */}
-      <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Sidebar Filters */}
-        <aside
-          className={`lg:col-span-3 ${
-            mobileFilterOpen ? "block" : "hidden lg:block"
-          }`}
-        >
-          <div className="sticky top-24 space-y-4">
-            <CategoryFilter
-              categories={categories}
-              selectedCategory={selectedCategory}
-              onSelectCategory={handleSelectCategory}
-              countsByCategory={countsByCategory}
-              totalCount={products.length}
-            />
-
-            {/* Brand & Material Facet Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4">
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Brand Line
-                </h3>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {["all", "JeelFlow", "Waterzone"].map((brand) => (
-                    <button
-                      key={brand}
-                      type="button"
-                      onClick={() => setSelectedBrand(brand)}
-                      className={`rounded-md border px-2.5 py-1 text-xs font-semibold transition ${
-                        selectedBrand === brand
-                          ? "border-[#0da0d8] bg-[#e6f6fc] text-[#0980ae]"
-                          : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                      }`}
-                    >
-                      {brand === "all" ? "All Lines" : brand}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-                  Material
-                </h3>
-                <select
-                  aria-label="Filter by material"
-                  value={selectedMaterial}
-                  onChange={(e) => setSelectedMaterial(e.target.value)}
-                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:border-[#0da0d8] focus:outline-none"
-                >
-                  <option value="all">All Materials</option>
-                  {materials.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Grid */}
-        <div className="lg:col-span-9">
-          <ProductGrid
-            products={filteredProducts}
-            onResetFilters={handleResetFilters}
-          />
-        </div>
+      {/* Full-Width 4-Column Product Grid */}
+      <div className="mt-8">
+        <ProductGrid
+          products={filteredProducts}
+          onResetFilters={handleResetFilters}
+        />
       </div>
 
       {/* Floating Compare Tray */}
-      {compareProducts.length > 0 && (
+      {isHydrated && compareProducts.length > 0 && (
         <div
           id="compare"
-          className="fixed bottom-4 right-4 z-40 hidden items-center gap-3 rounded-xl border border-slate-700 bg-[#0f172a] px-4 py-3 text-white shadow-2xl md:flex"
+          className="fixed bottom-4 right-4 z-40 hidden items-center gap-3 rounded-2xl border border-slate-700 bg-[#0f172a] px-4 py-3 text-white shadow-2xl md:flex"
         >
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-[#0da0d8]" />
@@ -355,7 +330,7 @@ export function ProductsCatalogueClient({
             {compareProducts.map((cp) => (
               <span
                 key={cp.id}
-                className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px]"
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2.5 py-1 text-[11px]"
               >
                 <span className="max-w-[110px] truncate">{cp.name}</span>
                 <button
@@ -372,9 +347,9 @@ export function ProductsCatalogueClient({
           <button
             type="button"
             onClick={() => setCompareModalOpen(true)}
-            className="rounded-lg bg-[#0da0d8] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0980ae]"
+            className="rounded-xl bg-[#0da0d8] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-[#0980ae]"
           >
-            Compare Now
+            Compare
           </button>
           <button
             type="button"
@@ -386,7 +361,7 @@ export function ProductsCatalogueClient({
         </div>
       )}
 
-      {/* Side-by-Side Comparison Modal */}
+      {/* Side-by-Side Comparison Modal (no SKUs shown here) */}
       {compareModalOpen && compareProducts.length > 0 && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
@@ -394,7 +369,7 @@ export function ProductsCatalogueClient({
           aria-modal="true"
           aria-label="Product comparison"
         >
-          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -407,7 +382,7 @@ export function ProductsCatalogueClient({
               <button
                 type="button"
                 onClick={() => setCompareModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+                className="rounded-xl p-1.5 text-slate-500 hover:bg-slate-100"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -423,7 +398,7 @@ export function ProductsCatalogueClient({
                     {compareProducts.map((p) => (
                       <th key={p.id} className="px-4 py-3 align-top">
                         <div className="flex flex-col items-start gap-2">
-                          <div className="flex h-20 w-24 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 p-2">
+                          <div className="flex h-20 w-24 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-2">
                             <Image
                               src={p.image}
                               alt={p.name}
@@ -500,7 +475,7 @@ export function ProductsCatalogueClient({
                         <button
                           type="button"
                           onClick={() => addToCart(p, p.variants[0], 1)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#0da0d8] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0980ae]"
+                          className="inline-flex items-center gap-1 rounded-xl bg-[#0da0d8] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#0980ae]"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Add Starting Variant

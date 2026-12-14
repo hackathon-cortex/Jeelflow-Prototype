@@ -9,6 +9,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import { Navbar } from "@/components/Navbar";
+import { EnquirySection } from "@/components/EnquirySection";
 import { Footer } from "@/components/Footer";
 import { DemoUserSwitcher } from "@/components/DemoUserSwitcher";
 import { getCurrentUser, getHeroDemoAccounts } from "@/lib/auth";
@@ -43,6 +44,7 @@ export default async function RootLayout({
           <CartProvider>
             <Navbar categories={categories} />
             <main className="flex-1">{children}</main>
+            <EnquirySection />
             <Footer categories={categories} />
             <DemoUserSwitcher />
           </CartProvider>

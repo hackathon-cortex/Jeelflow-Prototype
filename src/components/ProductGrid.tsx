@@ -11,7 +11,7 @@ interface ProductGridProps {
 export function ProductGrid({ products, onResetFilters }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
+      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
         <PackageSearch className="h-10 w-10 text-slate-400" />
         <h3 className="mt-3 text-base font-bold text-slate-900">
           No matching products found
@@ -24,7 +24,7 @@ export function ProductGrid({ products, onResetFilters }: ProductGridProps) {
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-4 rounded-lg bg-[#0da0d8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0980ae]"
+            className="mt-4 rounded-xl bg-[#0da0d8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0980ae]"
           >
             Show All Products
           </button>
@@ -34,7 +34,7 @@ export function ProductGrid({ products, onResetFilters }: ProductGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

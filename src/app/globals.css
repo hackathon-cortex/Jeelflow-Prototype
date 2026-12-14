@@ -7,11 +7,14 @@
   --jf-dark: #0f172a;
   --jf-ink: #1e293b;
   --jf-muted: #64748b;
-  --jf-accent: #f7941f;
   --jf-border: #e2e8f0;
   --jf-surface: #f8fafc;
   --font-poppins: "Poppins";
   --font-roboto: "Roboto";
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -27,6 +30,15 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbars cleanly for horizontal category chips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Crisp industrial scrollbar */

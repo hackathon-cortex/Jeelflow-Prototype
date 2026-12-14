@@ -82,7 +82,7 @@ export function ContactEnquiryForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8"
+      className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:p-8"
     >
       <h2 className="text-xl font-bold text-slate-900">
         Send a Commercial or Dealership Enquiry
@@ -201,7 +201,7 @@ export function ContactEnquiryForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#0da0d8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0980ae] disabled:opacity-60"
+        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0da0d8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0980ae] disabled:opacity-60"
       >
         {submitting ? (
           <>

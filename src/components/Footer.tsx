@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { MapPin, Phone, Mail, ExternalLink } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import type { ProductCategory } from "@/types";
 
@@ -11,42 +11,31 @@ interface FooterProps {
 
 export function Footer({ categories }: FooterProps) {
   return (
-    <footer className="mt-16 border-t border-slate-200 bg-[#0b1220] text-slate-300">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        {/* Brand Column */}
+    <footer className="bg-[#0b1220] text-slate-300">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        {/* Column 1: Brand */}
         <div>
-          <div className="inline-block rounded-lg bg-white p-2">
+          <div className="inline-block rounded-xl bg-white px-3 py-2">
             <Image
               src="/images/jeelflow/f_logo-dark.png"
               alt="JeelFlow"
-              width={136}
-              height={36}
-              className="h-9 w-auto object-contain"
+              width={132}
+              height={34}
+              className="h-8 w-auto object-contain"
             />
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-slate-400">
-            At {COMPANY_INFO.brandName} ({COMPANY_INFO.legalName}), we engineer
-            complete uPVC, cPVC, SWR, HDPE, Column pipes, Brass &amp; PTMT
-            fittings, and submersible pumping systems since{" "}
-            {COMPANY_INFO.foundedYear} ({COMPANY_INFO.certification}).
+          <p className="mt-4 text-xs leading-relaxed text-slate-400">
+            {COMPANY_INFO.legalName} — ISO 9001:2015 manufacturer of JeelFlow
+            &amp; Waterzone piping systems and submersible pumps.
           </p>
-          <a
-            href={COMPANY_INFO.websiteUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0da0d8] hover:underline"
-          >
-            Official Legacy Site (jeelflow.com)
-            <ExternalLink className="h-3.5 w-3.5" />
-          </a>
         </div>
 
-        {/* Categories */}
+        {/* Column 2: Products */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-            Product Lines
+          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+            Products
           </h3>
-          <ul className="mt-4 space-y-2 text-sm">
+          <ul className="mt-4 space-y-2.5 text-xs">
             {categories.map((cat) => (
               <li key={cat.id}>
                 <Link
@@ -60,61 +49,58 @@ export function Footer({ categories }: FooterProps) {
           </ul>
         </div>
 
-        {/* Corporate & Portal Links */}
+        {/* Column 3: Company */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-            Company &amp; Portal
+          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+            Company
           </h3>
-          <ul className="mt-4 space-y-2 text-sm">
+          <ul className="mt-4 space-y-2.5 text-xs">
             <li>
-              <Link href="/about" className="text-slate-400 transition hover:text-[#0da0d8]">
-                About R. K. Irrigation
+              <Link href="/#about" className="text-slate-400 transition hover:text-[#0da0d8]">
+                About Us
               </Link>
             </li>
             <li>
               <Link
-                href="/infrastructure"
+                href="/#infrastructure"
                 className="text-slate-400 transition hover:text-[#0da0d8]"
               >
-                8-Acre Plant &amp; Infrastructure
+                Infrastructure
               </Link>
             </li>
             <li>
-              <Link href="/quality" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Quality &amp; ISO 9001:2015
+              <Link
+                href="/#quality"
+                className="text-slate-400 transition hover:text-[#0da0d8]"
+              >
+                Quality &amp; ISO
               </Link>
             </li>
             <li>
               <Link href="/contact" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Contact &amp; Dealership Enquiry
+                Contact
               </Link>
             </li>
             <li>
               <Link href="/login" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Demo Account Switcher
+                Dealer Portal
               </Link>
             </li>
           </ul>
         </div>
 
-        {/* Contact Info */}
+        {/* Column 4: Contact */}
         <div>
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-white">
-            Registered Works &amp; Contact
+          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
+            Works &amp; Contact
           </h3>
-          <ul className="mt-4 space-y-3 text-sm text-slate-400">
+          <ul className="mt-4 space-y-3 text-xs text-slate-400">
             <li className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0da0d8]" />
-              <span>
-                {COMPANY_INFO.addressLines.map((line) => (
-                  <span key={line} className="block">
-                    {line}
-                  </span>
-                ))}
-              </span>
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
+              <span>{COMPANY_INFO.addressLines.join(", ")}</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <Phone className="h-4 w-4 shrink-0 text-[#0da0d8]" />
+              <Phone className="h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
               <a
                 href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
                 className="hover:text-white"
@@ -123,11 +109,8 @@ export function Footer({ categories }: FooterProps) {
               </a>
             </li>
             <li className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 shrink-0 text-[#0da0d8]" />
-              <a
-                href={`mailto:${COMPANY_INFO.email}`}
-                className="hover:text-white"
-              >
+              <Mail className="h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
+              <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white">
                 {COMPANY_INFO.email}
               </a>
             </li>
@@ -135,14 +118,13 @@ export function Footer({ categories }: FooterProps) {
         </div>
       </div>
 
-      <div className="border-t border-slate-800/80 py-5">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
+      <div className="border-t border-slate-800/80 py-6">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
           <p>
             © {new Date().getFullYear()} {COMPANY_INFO.brandName} —{" "}
-            {COMPANY_INFO.legalName}. All rights reserved.
+            {COMPANY_INFO.legalName}.
           </p>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-medium text-slate-400">
             Prototype — demo data
           </span>
         </div>

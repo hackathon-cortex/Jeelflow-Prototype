@@ -58,6 +58,7 @@ export function ProductDetailClient({
     user?.role,
     user?.tierDiscountPct ?? 0
   );
+  const mrpPrice = isB2B ? listPrice : Math.round(listPrice * 1.12);
 
   const isWishlisted = wishlistIds.includes(product.id);
   const isCompared = compareIds.includes(product.id);
@@ -76,11 +77,11 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500"
+        className="mb-8 flex flex-wrap items-center gap-2 text-xs text-slate-500"
       >
         <Link href="/" className="hover:text-[#0da0d8]">
           Home
@@ -103,7 +104,7 @@ export function ProductDetailClient({
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
         {/* Left Image Frame */}
         <div className="lg:col-span-5">
-          <div className="sticky top-28 flex aspect-square items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-8">
+          <div className="sticky top-28 flex aspect-square items-center justify-center rounded-3xl border border-slate-200/80 bg-slate-50 p-10 shadow-xs">
             <Image
               src={product.image}
               alt={product.name}
@@ -119,16 +120,11 @@ export function ProductDetailClient({
         <div className="lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded bg-[#e6f6fc] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[#0980ae]">
+              <span className="rounded-full bg-[#e6f6fc] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0980ae]">
                 {product.categoryName}
               </span>
               {activeVariant && (
-                <span className="rounded bg-slate-100 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700">
-                  SKU: {activeVariant.sku}
-                </span>
-              )}
-              {activeVariant && (
-                <span className="inline-flex items-center gap-1 rounded bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
                   <PackageCheck className="h-3.5 w-3.5" />
                   In Stock ({activeVariant.stockQty} units demo)
                 </span>
@@ -139,10 +135,10 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id, product.name)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   isWishlisted
                     ? "border-rose-300 bg-rose-50 text-rose-700"
-                    : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-rose-500" : ""}`} />
@@ -151,10 +147,10 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => toggleCompare(product.id, product.name)}
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   isCompared
                     ? "border-[#0da0d8] bg-[#e6f6fc] text-[#0980ae]"
-                    : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50"
+                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 <Scale className="h-3.5 w-3.5" />
@@ -174,22 +170,23 @@ export function ProductDetailClient({
           </div>
 
           {/* Dynamic Variant Price Box */}
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+          <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50 p-5">
             <div className="flex flex-wrap items-baseline gap-3">
               <span className="text-3xl font-bold tabular-nums text-slate-900">
                 {formatINR(effectivePrice)}
               </span>
 
+              {mrpPrice > effectivePrice && (
+                <span className="text-base text-slate-400 line-through tabular-nums">
+                  {formatINR(mrpPrice)}
+                </span>
+              )}
+
               {isB2B && effectivePrice < listPrice && user && (
-                <>
-                  <span className="text-base text-slate-400 line-through tabular-nums">
-                    {formatINR(listPrice)}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded bg-[#0da0d8] px-2 py-0.5 text-xs font-bold text-white">
-                    <Tag className="h-3 w-3" />
-                    {user.tier} {user.role} Rate ({user.tierDiscountPct}% off)
-                  </span>
-                </>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#0da0d8] px-2.5 py-0.5 text-xs font-bold text-white">
+                  <Tag className="h-3 w-3" />
+                  {user.tier} {user.role} ({user.tierDiscountPct}% off)
+                </span>
               )}
             </div>
 
@@ -203,8 +200,8 @@ export function ProductDetailClient({
 
             {activeVariant && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-900">
-                  Bulk Slab Hint: Buy {activeVariant.bulkMinQty}+ units &amp; save an extra{" "}
+                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#0da0d8]/30 bg-[#e6f6fc] px-3 py-1.5 text-xs font-semibold text-[#0980ae]">
+                  Bulk Slab: Buy {activeVariant.bulkMinQty}+ units &amp; save an extra{" "}
                   {activeVariant.bulkDiscountPct}%
                 </span>
                 {!isB2B && (
@@ -212,7 +209,7 @@ export function ProductDetailClient({
                     href="/login"
                     className="text-xs font-semibold text-[#0980ae] hover:underline"
                   >
-                    Switch to Dealer persona to view B2B rates →
+                    Switch to Dealer persona for B2B rates →
                   </Link>
                 )}
               </div>
@@ -222,14 +219,9 @@ export function ProductDetailClient({
           {/* Variant Selector */}
           <div className="mt-6">
             <p className="text-sm font-bold text-slate-900">
-              Select Size / Rating Variant{" "}
-              {activeVariant && (
-                <span className="font-normal text-slate-500">
-                  — {activeVariant.sizeLabel} ({formatINR(effectivePrice)})
-                </span>
-              )}
+              Select Size / Rating Variant
             </p>
-            <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               {product.variants.map((variant) => {
                 const active = activeVariant?.id === variant.id;
                 const vPrice = getEffectiveDealerPrice(
@@ -242,7 +234,7 @@ export function ProductDetailClient({
                     key={variant.id}
                     type="button"
                     onClick={() => setSelectedVariantId(variant.id)}
-                    className={`rounded-xl border p-3 text-left transition ${
+                    className={`rounded-2xl border p-3 text-left transition ${
                       active
                         ? "border-[#0da0d8] bg-[#e6f6fc]/80 ring-2 ring-[#0da0d8]/25"
                         : "border-slate-200 bg-white hover:border-slate-400"
@@ -251,8 +243,8 @@ export function ProductDetailClient({
                     <p className="text-xs font-bold text-slate-900">
                       {variant.sizeLabel}
                     </p>
-                    <p className="mt-0.5 font-mono text-[10px] text-slate-500">
-                      {variant.sku}
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      {variant.pressureClass}
                     </p>
                     <p className="mt-1.5 text-xs font-bold tabular-nums text-[#0980ae]">
                       {formatINR(vPrice)}
@@ -281,7 +273,7 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={handleAdd}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-lg px-6 py-3 text-sm font-bold text-white transition ${
+                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition ${
                   added
                     ? "bg-emerald-600 hover:bg-emerald-700"
                     : "bg-[#0da0d8] hover:bg-[#0980ae]"
@@ -303,9 +295,9 @@ export function ProductDetailClient({
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f172a] px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
               >
-                <Zap className="h-4 w-4 text-[#f7941f]" />
+                <Zap className="h-4 w-4 text-[#0da0d8]" />
                 Direct Checkout
               </button>
             </div>
@@ -316,19 +308,29 @@ export function ProductDetailClient({
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
               Product Overview
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               {product.description}
             </p>
           </div>
 
-          {/* Technical Specifications Table */}
+          {/* Technical Specifications Table (SKU lives ONLY here) */}
           <div className="mt-6">
             <h2 className="text-sm font-bold uppercase tracking-wider text-slate-900">
               Technical Specifications
             </h2>
-            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+            <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
               <table className="w-full text-left text-sm">
                 <tbody className="divide-y divide-slate-200">
+                  {activeVariant && (
+                    <tr className="bg-white">
+                      <th className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700">
+                        Variant SKU
+                      </th>
+                      <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
+                        {activeVariant.sku}
+                      </td>
+                    </tr>
+                  )}
                   <tr className="bg-white">
                     <th className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700">
                       Material / Application
@@ -368,7 +370,7 @@ export function ProductDetailClient({
 
       {/* Related Products */}
       {relatedProducts.length > 0 && (
-        <section className="mt-16 border-t border-slate-200 pt-10">
+        <section className="mt-20 border-t border-slate-200 pt-12">
           <h2 className="text-xl font-bold text-slate-900">
             Related in {product.categoryName}
           </h2>

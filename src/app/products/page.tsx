@@ -4,9 +4,9 @@ import { getAllCategories, getAllProducts } from "@/lib/catalogue";
 import { ProductsCatalogueClient } from "@/components/ProductsCatalogueClient";
 
 export const metadata: Metadata = {
-  title: "Product Catalogue",
+  title: "Collections",
   description:
-    "Browse JeelFlow & Waterzone uPVC, cPVC, SWR, HDPE, Column pipes, Brass & PTMT fittings, Submersible pumps, and FRP covers.",
+    "Explore JeelFlow & Waterzone uPVC, cPVC, SWR, HDPE, Column pipes, Forged Brass & PTMT fittings, Submersible pumps, and FRP covers.",
 };
 
 export const dynamic = "force-dynamic";

@@ -2,25 +2,15 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import {
-  ShoppingCart,
-  Zap,
-  Check,
-  ShieldCheck,
-  ArrowLeft,
-  Heart,
-  Scale,
-  Tag,
-  PackageCheck,
-} from "lucide-react";
-import { ProductDTO, ProductVariantDTO } from "@/types";
+import { Heart, Scale, Check, ArrowLeft } from "lucide-react";
+import type { ProductDTO, ProductVariantDTO } from "@/types";
 import { formatINR } from "@/lib/pricing";
-import { getEffectiveDealerPrice, isB2BRole } from "@/lib/tiers";
 import { useCart } from "@/context/CartContext";
-import { useAuth } from "@/context/AuthContext";
+import { useTierPreview } from "@/context/TierPreviewContext";
 import { QuantitySelector } from "@/components/QuantitySelector";
+import { ProductGallery } from "@/components/ProductGallery";
+import { SpecTable } from "@/components/SpecTable";
 import { ProductGrid } from "@/components/ProductGrid";
 
 interface ProductDetailClientProps {
@@ -28,40 +18,57 @@ interface ProductDetailClientProps {
   relatedProducts: ProductDTO[];
 }
 
+function getFinishOptions(categoryId: string): string[] {
+  switch (categoryId) {
+    case "brass-ptmt-fittings":
+      return ["Brushed Brass", "Natural Forged", "Matte Chrome"];
+    case "upvc-pipes-fittings":
+      return ["Architectural White", "Lead-Free Natural"];
+    case "cpvc-pipes-fittings":
+      return ["Warm Ivory", "Architectural Cream"];
+    case "swr-systems":
+      return ["Mineral Grey", "Matte Slate"];
+    case "hdpe-pipes":
+      return ["Carbon Black PE80"];
+    case "pumps-civil":
+      return ["Stainless Satin", "Cast Charcoal"];
+    default:
+      return ["Standard Mill Finish"];
+  }
+}
+
 export function ProductDetailClient({
   product,
   relatedProducts,
 }: ProductDetailClientProps) {
   const router = useRouter();
-  const { user } = useAuth();
+  const { preset, getDisplayPrice } = useTierPreview();
   const {
     addToCart,
     wishlistIds,
     compareIds,
     toggleWishlist,
     toggleCompare,
+    isHydrated,
   } = useCart();
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>(
     product.variants[0]?.id ?? ""
   );
+  const finishes = getFinishOptions(product.categoryId);
+  const [selectedFinish, setSelectedFinish] = useState<string>(finishes[0]);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
   const activeVariant: ProductVariantDTO | undefined =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
 
-  const isB2B = isB2BRole(user?.role);
   const listPrice = activeVariant?.demoPrice ?? 0;
-  const effectivePrice = getEffectiveDealerPrice(
-    listPrice,
-    user?.role,
-    user?.tierDiscountPct ?? 0
-  );
-  const mrpPrice = isB2B ? listPrice : Math.round(listPrice * 1.12);
+  const effectivePrice = getDisplayPrice(listPrice);
+  const mrpPrice = Math.round(listPrice * 1.12);
 
-  const isWishlisted = wishlistIds.includes(product.id);
-  const isCompared = compareIds.includes(product.id);
+  const isWishlisted = isHydrated && wishlistIds.includes(product.id);
+  const isCompared = isHydrated && compareIds.includes(product.id);
 
   const handleAdd = () => {
     if (!activeVariant) return;
@@ -77,308 +84,274 @@ export function ProductDetailClient({
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="mb-8 flex flex-wrap items-center gap-2 text-xs text-slate-500"
-      >
-        <Link href="/" className="hover:text-[#0da0d8]">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/products" className="hover:text-[#0da0d8]">
-          Catalogue
-        </Link>
-        <span>/</span>
-        <Link
-          href={`/products?category=${product.categoryId}`}
-          className="hover:text-[#0da0d8]"
+    <div className="bg-white pb-28">
+      <div className="mx-auto max-w-[1360px] px-6 py-10 sm:px-10 sm:py-14">
+        {/* Minimal Breadcrumb */}
+        <nav
+          aria-label="Breadcrumb"
+          className="mb-8 flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[#525252]"
         >
-          {product.categoryName}
-        </Link>
-        <span>/</span>
-        <span className="font-semibold text-slate-900">{product.name}</span>
-      </nav>
+          <Link href="/" className="hover:text-[#111111]">
+            Index
+          </Link>
+          <span>/</span>
+          <Link href="/products" className="hover:text-[#111111]">
+            Collections
+          </Link>
+          <span>/</span>
+          <Link
+            href={`/products?category=${product.categoryId}`}
+            className="hover:text-[#111111]"
+          >
+            {product.categoryName}
+          </Link>
+          <span>/</span>
+          <span className="text-[#111111]">{product.name}</span>
+        </nav>
 
-      <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-        {/* Left Image Frame */}
-        <div className="lg:col-span-5">
-          <div className="sticky top-28 flex aspect-square items-center justify-center rounded-3xl border border-slate-200/80 bg-slate-50 p-10 shadow-xs">
-            <Image
-              src={product.image}
-              alt={product.name}
-              width={420}
-              height={420}
-              className="max-h-96 w-auto object-contain"
-              priority
+        {/* Gallery + Sticky Info Grid */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* Left: Product Gallery */}
+          <div className="lg:col-span-7">
+            <ProductGallery
+              productName={product.name}
+              mainImage={product.image}
+              standardRef={product.standardRef}
             />
           </div>
-        </div>
 
-        {/* Right Info & Ordering */}
-        <div className="lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#e6f6fc] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#0980ae]">
+          {/* Right: Sticky Editorial Info Panel */}
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-24">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8D6E3F]">
                 {product.categoryName}
-              </span>
-              {activeVariant && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-                  <PackageCheck className="h-3.5 w-3.5" />
-                  In Stock ({activeVariant.stockQty} units)
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => toggleWishlist(product.id, product.name)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                  isWishlisted
-                    ? "border-rose-300 bg-rose-50 text-rose-700"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <Heart className={`h-3.5 w-3.5 ${isWishlisted ? "fill-rose-500" : ""}`} />
-                {isWishlisted ? "Saved" : "Wishlist"}
-              </button>
-              <button
-                type="button"
-                onClick={() => toggleCompare(product.id, product.name)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
-                  isCompared
-                    ? "border-[#0da0d8] bg-[#e6f6fc] text-[#0980ae]"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                <Scale className="h-3.5 w-3.5" />
-                {isCompared ? "In Compare" : "Compare"}
-              </button>
-            </div>
-          </div>
-
-          <h1 className="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">
-            {product.name}
-          </h1>
-
-          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs font-medium text-slate-500">
-            {product.standardRef && <span>Standard: {product.standardRef}</span>}
-            <span>HSN: {product.hsnCode}</span>
-            <span>Line: {product.subBrand}</span>
-          </div>
-
-          {/* Dynamic Variant Price Box */}
-          <div className="mt-6 rounded-2xl border border-slate-200/80 bg-slate-50 p-5">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <span className="text-3xl font-bold tabular-nums text-slate-900">
-                {formatINR(effectivePrice)}
-              </span>
-
-              {mrpPrice > effectivePrice && (
-                <span className="text-base text-slate-400 line-through tabular-nums">
-                  {formatINR(mrpPrice)}
-                </span>
-              )}
-
-              {isB2B && effectivePrice < listPrice && user && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#0da0d8] px-2.5 py-0.5 text-xs font-bold text-white">
-                  <Tag className="h-3 w-3" />
-                  {user.tier} {user.role} ({user.tierDiscountPct}% off)
-                </span>
-              )}
-            </div>
-
-            {activeVariant && (
-              <p className="mt-1 text-xs text-slate-600">
-                {activeVariant.unitLabel} • Selected:{" "}
-                <strong className="text-slate-900">{activeVariant.sizeLabel}</strong>{" "}
-                {activeVariant.pressureClass ? `(${activeVariant.pressureClass})` : ""} • Excl. 18% GST
               </p>
-            )}
 
-            {activeVariant && (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-xl border border-[#0da0d8]/30 bg-[#e6f6fc] px-3 py-1.5 text-xs font-semibold text-[#0980ae]">
-                  Bulk Slab: Buy {activeVariant.bulkMinQty}+ units &amp; save an extra{" "}
-                  {activeVariant.bulkDiscountPct}%
-                </span>
-                {!isB2B && (
-                  <Link
-                    href="/login"
-                    className="text-xs font-semibold text-[#0980ae] hover:underline"
-                  >
-                    Switch to Dealer account for B2B rates →
-                  </Link>
-                )}
-              </div>
-            )}
-          </div>
+              <h1 className="mt-3 font-display text-3xl font-semibold leading-[1.12] tracking-tight text-[#111111] sm:text-4xl lg:text-5xl">
+                {product.name}
+              </h1>
 
-          {/* Variant Selector */}
-          <div className="mt-6">
-            <p className="text-sm font-bold text-slate-900">
-              Select Size / Rating Variant
-            </p>
-            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {product.variants.map((variant) => {
-                const active = activeVariant?.id === variant.id;
-                const vPrice = getEffectiveDealerPrice(
-                  variant.demoPrice,
-                  user?.role,
-                  user?.tierDiscountPct ?? 0
-                );
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    onClick={() => setSelectedVariantId(variant.id)}
-                    className={`rounded-2xl border p-3 text-left transition ${
-                      active
-                        ? "border-[#0da0d8] bg-[#e6f6fc]/80 ring-2 ring-[#0da0d8]/25"
-                        : "border-slate-200 bg-white hover:border-slate-400"
-                    }`}
-                  >
-                    <p className="text-xs font-bold text-slate-900">
-                      {variant.sizeLabel}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
-                      {variant.pressureClass}
-                    </p>
-                    <p className="mt-1.5 text-xs font-bold tabular-nums text-[#0980ae]">
-                      {formatINR(vPrice)}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Quantity + Add to Cart + Direct Checkout */}
-          <div className="mt-6 flex flex-wrap items-center gap-4 border-y border-slate-200 py-5">
-            <div>
-              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Quantity
+              <p className="mt-4 text-sm leading-relaxed text-[#525252]">
+                {product.shortDescription}
               </p>
-              <QuantitySelector
-                quantity={quantity}
-                onChange={setQuantity}
-                size="md"
-                label={`Quantity for ${product.name}`}
-              />
-            </div>
 
-            <div className="flex flex-1 flex-wrap items-center gap-3 pt-4 sm:pt-5">
-              <button
-                type="button"
-                onClick={handleAdd}
-                className={`inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-bold text-white transition ${
-                  added
-                    ? "bg-emerald-600 hover:bg-emerald-700"
-                    : "bg-[#0da0d8] hover:bg-[#0980ae]"
-                }`}
-              >
-                {added ? (
-                  <>
-                    <Check className="h-4 w-4" />
-                    Added to Cart
-                  </>
-                ) : (
-                  <>
-                    <ShoppingCart className="h-4 w-4" />
-                    Add to Cart
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f172a] px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
-              >
-                <Zap className="h-4 w-4 text-[#0da0d8]" />
-                Direct Checkout
-              </button>
-            </div>
-          </div>
-
-          {/* Description */}
-          <div className="mt-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900">
-              Product Overview
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              {product.description}
-            </p>
-          </div>
-
-          {/* Technical Specifications Table (SKU lives ONLY here) */}
-          <div className="mt-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-slate-900">
-              Technical Specifications
-            </h2>
-            <div className="mt-3 overflow-hidden rounded-2xl border border-slate-200">
-              <table className="w-full text-left text-sm">
-                <tbody className="divide-y divide-slate-200">
-                  {activeVariant && (
-                    <tr className="bg-white">
-                      <th className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700">
-                        Variant SKU
-                      </th>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-900">
-                        {activeVariant.sku}
-                      </td>
-                    </tr>
+              {/* Tier Price + Struck MRP + Active Tier Label */}
+              <div className="mt-8 border-y border-[#E4DDD3] py-6">
+                <div className="flex flex-wrap items-baseline gap-3">
+                  <span className="font-display text-3xl font-semibold tabular-nums text-[#111111]">
+                    {formatINR(effectivePrice)}
+                  </span>
+                  {mrpPrice > effectivePrice && (
+                    <span className="text-sm text-[#525252]/70 line-through tabular-nums">
+                      {formatINR(mrpPrice)}
+                    </span>
                   )}
-                  <tr className="bg-white">
-                    <th className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700">
-                      Material / Application
-                    </th>
-                    <td className="px-4 py-3 text-slate-900">
-                      {product.material} • {product.application}
-                    </td>
-                  </tr>
-                  {product.specs.map((row) => (
-                    <tr key={row.label} className="bg-white">
-                      <th className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700">
-                        {row.label}
-                      </th>
-                      <td className="px-4 py-3 text-slate-900">{row.value}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+                </div>
 
-          <div className="mt-6 flex items-center justify-between text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-[#0da0d8]" />
-              R. K. Irrigation Systems Limited • ISO 9001:2015
-            </span>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-1 font-semibold text-[#0da0d8] hover:underline"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to Catalogue
-            </Link>
+                <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.16em]">
+                  <span className="font-semibold text-[#8D6E3F]">
+                    {preset.label}
+                  </span>
+                  {activeVariant && (
+                    <span className="text-[#525252]">
+                      • {activeVariant.unitLabel} • Excl. 18% GST
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* Variant / Size Selector Pills */}
+              <div className="mt-8">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#111111]">
+                    Size / Rating
+                  </p>
+                  {activeVariant?.pressureClass && (
+                    <span className="text-[11px] text-[#525252]">
+                      {activeVariant.pressureClass}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {product.variants.map((variant) => {
+                    const active = activeVariant?.id === variant.id;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        onClick={() => setSelectedVariantId(variant.id)}
+                        className={`border px-4 py-2 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                          active
+                            ? "border-[#111111] bg-[#111111] text-[#F4EFE8]"
+                            : "border-[#E4DDD3] bg-white text-[#111111] hover:border-[#111111]"
+                        }`}
+                      >
+                        <span>{variant.sizeLabel}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Finish Options */}
+              {finishes.length > 0 && (
+                <div className="mt-6">
+                  <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#111111]">
+                    Finish:{" "}
+                    <span className="text-[#525252]">{selectedFinish}</span>
+                  </p>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {finishes.map((finish) => {
+                      const active = selectedFinish === finish;
+                      return (
+                        <button
+                          key={finish}
+                          type="button"
+                          onClick={() => setSelectedFinish(finish)}
+                          className={`border px-3.5 py-1.5 text-[11px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111] ${
+                            active
+                              ? "border-[#111111] bg-[#F4EFE8] text-[#111111]"
+                              : "border-[#E4DDD3] bg-white text-[#525252] hover:border-[#111111] hover:text-[#111111]"
+                          }`}
+                        >
+                          {finish}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Quantity + Primary Actions */}
+              <div className="mt-8 space-y-3">
+                <div className="flex items-stretch gap-3">
+                  <QuantitySelector
+                    quantity={quantity}
+                    onChange={setQuantity}
+                    label="Select purchase quantity"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleAdd}
+                    className="flex flex-1 items-center justify-center gap-2 bg-[#111111] px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-[#F4EFE8] transition hover:bg-[#2A2A2A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B08D57]"
+                  >
+                    {added ? (
+                      <>
+                        <Check className="h-4 w-4 text-[#B08D57]" />
+                        Added to Cart
+                      </>
+                    ) : (
+                      "Add to Cart"
+                    )}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="w-full border border-[#111111] bg-transparent px-6 py-3.5 text-xs font-medium uppercase tracking-[0.18em] text-[#111111] transition hover:bg-[#F4EFE8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#111111]"
+                >
+                  Direct Checkout
+                </button>
+              </div>
+
+              {/* Wishlist & Compare Text Actions */}
+              <div className="mt-6 flex items-center gap-6 border-t border-[#E4DDD3] pt-5 text-[11px] font-medium uppercase tracking-[0.16em]">
+                <button
+                  type="button"
+                  onClick={() => toggleWishlist(product.id, product.name)}
+                  className="inline-flex items-center gap-2 text-[#111111] transition hover:text-[#8D6E3F]"
+                >
+                  <Heart
+                    className={`h-3.5 w-3.5 ${
+                      isWishlisted ? "fill-[#B08D57] text-[#B08D57]" : ""
+                    }`}
+                  />
+                  <span>
+                    {isWishlisted ? "Saved in Wishlist" : "Add to Wishlist"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleCompare(product.id, product.name)}
+                  className="inline-flex items-center gap-2 text-[#111111] transition hover:text-[#8D6E3F]"
+                >
+                  <Scale
+                    className={`h-3.5 w-3.5 ${
+                      isCompared ? "text-[#B08D57]" : ""
+                    }`}
+                  />
+                  <span>{isCompared ? "In Compare" : "Compare"}</span>
+                </button>
+              </div>
+
+              <div className="mt-6">
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-[#525252] transition hover:text-[#111111]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Back to Collections
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
+
+        {/* Hairline Technical Specifications + Bulk Table (SKU ONLY here) */}
+        <SpecTable
+          product={product}
+          activeVariant={activeVariant}
+          effectiveUnitPrice={effectivePrice}
+        />
+
+        {/* You May Also Like */}
+        {relatedProducts.length > 0 && (
+          <section className="mt-24 border-t border-[#E4DDD3] pt-16">
+            <div className="mb-10 flex items-baseline justify-between">
+              <div>
+                <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8D6E3F]">
+                  Curated Pairing
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-medium text-[#111111] sm:text-3xl">
+                  You May Also Like
+                </h2>
+              </div>
+              <Link
+                href={`/products?category=${product.categoryId}`}
+                className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#111111] hover:text-[#8D6E3F]"
+              >
+                View Collection →
+              </Link>
+            </div>
+            <ProductGrid products={relatedProducts} columns={3} />
+          </section>
+        )}
       </div>
 
-      {/* Related Products */}
-      {relatedProducts.length > 0 && (
-        <section className="mt-20 border-t border-slate-200 pt-12">
-          <h2 className="text-xl font-bold text-slate-900">
-            Related in {product.categoryName}
-          </h2>
-          <div className="mt-6">
-            <ProductGrid products={relatedProducts} />
+      {/* Mobile Sticky Bottom Add to Cart Bar */}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E4DDD3] bg-[#FAF7F2]/95 px-4 py-3 backdrop-blur-md lg:hidden">
+        <div className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-[#111111]">
+              {product.name}
+            </p>
+            <p className="text-xs font-medium tabular-nums text-[#8D6E3F]">
+              {formatINR(effectivePrice)}
+            </p>
           </div>
-        </section>
-      )}
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="shrink-0 bg-[#111111] px-5 py-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#F4EFE8]"
+          >
+            {added ? "Added" : "Add to Cart"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,43 +1,79 @@
+"use client";
+
 import React from "react";
-import { PackageSearch } from "lucide-react";
-import { ProductDTO } from "@/types";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { ProductDTO } from "@/types";
 import { ProductCard } from "@/components/ProductCard";
 
 interface ProductGridProps {
   products: ProductDTO[];
   onResetFilters?: () => void;
+  alternating?: boolean;
+  columns?: 3 | 4;
 }
 
-export function ProductGrid({ products, onResetFilters }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  onResetFilters,
+  alternating = false,
+  columns = 4,
+}: ProductGridProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   if (products.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center">
-        <PackageSearch className="h-10 w-10 text-slate-400" />
-        <h3 className="mt-3 text-base font-bold text-slate-900">
-          No matching products found
+      <div className="border border-[#E4DDD3] bg-[#FAF7F2] px-6 py-20 text-center">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[#8D6E3F]">
+          No Matches
+        </p>
+        <h3 className="mt-2 font-display text-2xl font-medium text-[#111111]">
+          No products match the current selection
         </h3>
-        <p className="mt-1 max-w-md text-sm text-slate-600">
-          Try clearing your search term, material filter, or switching to another
-          JeelFlow product category.
+        <p className="mt-2 text-sm text-[#525252]">
+          Clear your filters or search query to inspect the full JeelFlow &amp;
+          Waterzone catalogue.
         </p>
         {onResetFilters && (
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-4 rounded-xl bg-[#0da0d8] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0980ae]"
+            className="mt-6 border border-[#111111] bg-[#111111] px-6 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F4EFE8] transition hover:bg-transparent hover:text-[#111111]"
           >
-            Show All Products
+            Reset Filters
           </button>
         )}
       </div>
     );
   }
 
+  const gridClass =
+    columns === 3
+      ? "grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
+      : "grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4";
+
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
-      ))}
+    <div className={gridClass}>
+      <AnimatePresence mode="popLayout">
+        {products.map((product, index) => (
+          <motion.div
+            key={product.id}
+            layout={!prefersReducedMotion}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+            transition={{
+              duration: 0.35,
+              delay: prefersReducedMotion ? 0 : Math.min(index * 0.03, 0.25),
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <ProductCard
+              product={product}
+              aspect={alternating && index % 2 === 0 ? "tall" : "square"}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </div>
   );
 }

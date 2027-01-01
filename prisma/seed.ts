@@ -9,9 +9,9 @@ async function main() {
       categories: await prisma.category.count(),
       products: await prisma.product.count(),
       variants: await prisma.productVariant.count(),
-      customers: await prisma.customer.count(),
+      users: await prisma.user.count(),
       orders: await prisma.order.count(),
-      schemes: await prisma.scheme.count(),
+      enquiries: await prisma.enquiry.count(),
     };
     console.log("Seeded JeelFlow SQLite database:", counts);
   } finally {

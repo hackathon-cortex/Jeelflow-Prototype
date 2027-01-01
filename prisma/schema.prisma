@@ -7,28 +7,29 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Customer {
-  id                String       @id @default(cuid())
-  customerCode      String       @unique
-  name              String
-  email             String       @unique
-  phone             String
-  role              String       // RETAIL | DEALER | DISTRIBUTOR | ADMIN
-  tier              String       @default("SILVER") // SILVER | GOLD | PLATINUM
-  tierDiscountPct   Float        @default(0)
-  companyName       String?
-  gstin             String?
-  city              String
-  state             String
-  address           String
-  pinCode           String
-  storyNote         String?
-  isHeroDemo        Boolean      @default(false)
-  assignedSchemeIds String       @default("[]")
-  createdAt         DateTime     @default(now())
+model User {
+  id           String         @id @default(cuid())
+  customerId   String         @unique // e.g. JF-C-00001 for customers, JF-A-00001 for admin
+  name         String
+  email        String         @unique
+  phone        String
+  passwordHash String
+  role         String         @default("CUSTOMER") // CUSTOMER | ADMIN
+  createdAt    DateTime       @default(now())
 
-  orders            Order[]
-  rfqs              RfqRequest[]
+  orders       Order[]
+  cartItems    UserCartItem[]
+}
+
+model UserCartItem {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId String
+  quantity  Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, variantId])
 }
 
 model Category {
@@ -83,9 +84,10 @@ model ProductVariant {
 model Order {
   id                  String      @id @default(cuid())
   orderNumber         String      @unique
-  customerId          String
-  customer            Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  status              String      @default("CONFIRMED") // CONFIRMED | DISPATCHED | DELIVERED | PENDING | FAILED
+  userId              String
+  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customerId          String      // e.g. JF-C-00001
+  status              String      @default("Placed") // Placed | Confirmed | Dispatched | Delivered
   paymentStatus       String      @default("PAID") // PAID | PENDING | FAILED
   paymentMethod       String      // upi | credit_card | debit_card | net_banking
   paymentId           String?
@@ -113,31 +115,6 @@ model OrderItem {
   unitPrice   Float
   quantity    Int
   lineTotal   Float
-}
-
-model Scheme {
-  id              String  @id
-  code            String  @unique
-  title           String
-  description     String
-  benefitLabel    String
-  ruleType        String  // QUARTERLY_SPEND | LIFETIME_SPEND | ORDER_THRESHOLD
-  thresholdAmount Float
-  targetRoles     String  @default("RETAIL,DEALER,DISTRIBUTOR")
-  isActive        Boolean @default(true)
-}
-
-model RfqRequest {
-  id          String   @id @default(cuid())
-  rfqNumber   String   @unique
-  customerId  String
-  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  status      String   @default("PENDING") // PENDING | QUOTED | CONVERTED
-  notes       String?
-  quotedTotal Float?
-  itemsJson   String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 }
 
 model Enquiry {

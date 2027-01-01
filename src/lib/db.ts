@@ -6,14 +6,26 @@ const globalForPrisma = globalThis as unknown as {
   seededPromise: Promise<void> | undefined;
 };
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
-  });
+const existingClient = globalForPrisma.prisma;
+const hasCurrentModels =
+  existingClient != null &&
+  "user" in existingClient &&
+  "userCartItem" in existingClient;
+
+export const prisma = hasCurrentModels
+  ? existingClient
+  : new PrismaClient({
+      log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+    });
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+}
+
+if (!("user" in prisma)) {
+  throw new Error(
+    "PrismaClient is out of date (missing User model). Stop any running dev server, run `npm run setup`, and restart `npm run dev`."
+  );
 }
 
 /**

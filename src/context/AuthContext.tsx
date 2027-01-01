@@ -4,12 +4,27 @@ import React, { createContext, useCallback, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { SessionUser } from "@/lib/auth";
 
+interface LoginResult {
+  ok: boolean;
+  error?: string;
+  user?: SessionUser;
+}
+
 interface AuthContextValue {
   user: SessionUser | null;
-  heroAccounts: SessionUser[];
-  isSwitching: boolean;
-  switchDemoUser: (customerCode: string) => Promise<void>;
-  logoutDemoUser: () => Promise<void>;
+  isSubmitting: boolean;
+  login: (input: {
+    email: string;
+    password: string;
+    portal: "customer" | "admin";
+  }) => Promise<LoginResult>;
+  signup: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => Promise<LoginResult>;
+  logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
 
@@ -17,52 +32,91 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({
   initialUser,
-  heroAccounts,
   children,
 }: {
   initialUser: SessionUser | null;
-  heroAccounts: SessionUser[];
   children: React.ReactNode;
 }) {
   const router = useRouter();
   const [user, setUser] = useState<SessionUser | null>(initialUser);
-  const [isSwitching, setIsSwitching] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const switchDemoUser = useCallback(
-    async (customerCode: string) => {
-      setIsSwitching(true);
+  const login = useCallback(
+    async (input: {
+      email: string;
+      password: string;
+      portal: "customer" | "admin";
+    }): Promise<LoginResult> => {
+      setIsSubmitting(true);
       try {
-        const res = await fetch("/api/auth/demo-login", {
+        const res = await fetch("/api/auth/login", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ customerCode }),
+          body: JSON.stringify(input),
         });
-        const data = (await res.json()) as { ok?: boolean; user?: SessionUser };
-        if (res.ok && data.user) {
-          setUser(data.user);
-          router.refresh();
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          user?: SessionUser;
+        };
+        if (!res.ok || !data.user) {
+          return { ok: false, error: data.error ?? "Sign-in failed." };
         }
+        setUser(data.user);
+        router.refresh();
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: "Network error during sign-in." };
       } finally {
-        setIsSwitching(false);
+        setIsSubmitting(false);
       }
     },
     [router]
   );
 
-  const logoutDemoUser = useCallback(async () => {
-    setIsSwitching(true);
-    try {
-      const res = await fetch("/api/auth/demo-login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ logout: true }),
-      });
-      if (res.ok) {
-        setUser(null);
+  const signup = useCallback(
+    async (input: {
+      name: string;
+      email: string;
+      phone: string;
+      password: string;
+    }): Promise<LoginResult> => {
+      setIsSubmitting(true);
+      try {
+        const res = await fetch("/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(input),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          user?: SessionUser;
+        };
+        if (!res.ok || !data.user) {
+          return { ok: false, error: data.error ?? "Sign-up failed." };
+        }
+        setUser(data.user);
         router.refresh();
+        return { ok: true, user: data.user };
+      } catch {
+        return { ok: false, error: "Network error during sign-up." };
+      } finally {
+        setIsSubmitting(false);
       }
+    },
+    [router]
+  );
+
+  const logout = useCallback(async () => {
+    setIsSubmitting(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      router.push("/");
+      router.refresh();
     } finally {
-      setIsSwitching(false);
+      setIsSubmitting(false);
     }
   }, [router]);
 
@@ -78,10 +132,10 @@ export function AuthProvider({
     <AuthContext.Provider
       value={{
         user,
-        heroAccounts,
-        isSwitching,
-        switchDemoUser,
-        logoutDemoUser,
+        isSubmitting,
+        login,
+        signup,
+        logout,
         refreshUser,
       }}
     >

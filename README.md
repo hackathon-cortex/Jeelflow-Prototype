@@ -1,8 +1,8 @@
 # JeelFlow Unified Platform — Pitch Prototype
 
-An interactive unified corporate, B2C e-commerce, and B2B dealer pitch prototype built for **JeelFlow — R. K. Irrigation Systems Limited** (`https://jeelflow.com/`).
+An interactive unified corporate, B2C e-commerce, and order-management pitch prototype built for **JeelFlow — R. K. Irrigation Systems Limited** (`https://jeelflow.com/`).
 
-> **Prototype Notice:** All prices, stock quantities, GST (18% flat), freight thresholds, and seeded customer/order records are **demo data** prepared for management walkthroughs. Production payments, live shipping APIs, and OTP/email/WhatsApp integrations are intentionally bypassed.
+> **Prototype Notice:** All product prices, stock quantities, GST (18% flat), freight thresholds, and seeded customer/order records are **demo data** prepared for management walkthroughs. Production payments (Razorpay keys blank by default) and shipping/SMS integrations are bypassed for demo mode.
 
 ---
 
@@ -11,81 +11,55 @@ An interactive unified corporate, B2C e-commerce, and B2B dealer pitch prototype
 - **Framework:** Next.js 16 (App Router, Webpack mode for Windows/Prisma compatibility)
 - **Language:** TypeScript (strict mode)
 - **UI & Styling:** React 19, Tailwind CSS v4, Lucide React icons, self-hosted `@fontsource/poppins` & `@fontsource/roboto`
-- **Database & Seed:** SQLite + Prisma ORM (`prisma/schema.prisma`, `prisma/dev.db`)
-- **Session / Auth (Mock):** Cookie-based demo role switcher (`jf_demo_customer_code`) behind a clean `getCurrentUser()` interface
+- **Database & Seed:** SQLite + Prisma ORM (`prisma/schema.prisma`, `prisma/migrations/`, `prisma/dev.db`)
+- **Authentication:** `bcryptjs` password hashing + `jose` HS256 signed `httpOnly` JWT cookie (`jf_session`) + `zod` request validation + server-enforced `requireUser()` / `requireRole()` guards
 - **Payment Flow:** Demo payment gateway simulator (`POST /api/payment/create-order` + `POST /api/payment/verify`)
 
 ---
 
-## Implemented Features (Milestone 1)
+## First-Run Setup
 
-1. **Unified Corporate Website**
-   - **Home (`/`)** — Industrial hero, Rajkot plant stats (since 2010, 8-acre campus, 6,000+ MT annual capacity, ISO 9001:2015), 7 product category cards, featured products, and B2B callout.
-   - **About (`/about`)** — Company profile, manufacturing story, and vision.
-   - **Infrastructure (`/infrastructure`)** — Extrusion, injection moulding, submersible pump testing, QA/R&D lab, and dispatch yard showcase.
-   - **Quality & ISO (`/quality`)** — ISO 9001:2015 alignment and ASTM/IS standards matrix.
-   - **Contact (`/contact`)** — Interactive commercial & dealership enquiry form persisted to the SQLite `Enquiry` table (`POST /api/enquiries`).
-   - **Mega-Menu Navigation & Footer** — Desktop category mega-menu, mobile drawer, wishlist/compare/cart counters, and a subtle `Prototype — demo data` footer badge.
-
-2. **Expanded Multi-Variant Product Catalogue**
-   - **7 Categories, 28 Products, 92 Variants** across JeelFlow & Waterzone lines:
-     - uPVC Pipes & Fittings (`SCH 40`, `SCH 80`, valves, unions, solvent cement)
-     - cPVC Pipes & Fittings (`SDR 11`, `SDR 13.5`, elbows, solvent cement)
-     - SWR & Waterzone Drainage (`Ring-Fit` pipes, bends, door bends, tees)
-     - HDPE & Suction Pipes (`PE 80` coils, spiral suction, quick-lock sprinkler)
-     - Agricultural & Column Pipes (square-thread column pipes, rigid agri PVC, couplers, garden hoses)
-     - Brass & PTMT Fittings (forged brass ball valves, MTA, extension nipples, PTMT water taps)
-     - Submersible Pumps & FRP (`V4` borewell pumpsets, openwell pumps, FRP manhole covers)
-   - **Per-Variant Pricing & SKUs (`/products/[slug]`)** — Switching sizes dynamically updates the SKU, unit price, unit label, stock indicator, and bulk-slab hint.
-   - **Search, Facets, Wishlist & Compare (`/products`)** — Filter by category, brand line (`JeelFlow` / `Waterzone`), material, or wishlist; compare up to 3 products side-by-side.
-   - **Role-Aware Dealer Pricing** — Signing in as a `DEALER` or `DISTRIBUTOR` automatically applies tier discounts (`10%` Gold Dealer, `16%` Platinum Distributor) and displays bulk-slab hints.
-
-3. **Mock Login & Live Pitch Role Switcher**
-   - **`/login`** — Passwordless "Login as..." screen showcasing the 4 hero demo personas.
-   - **Floating "Switch demo user" control** — Available on every page (bottom-left) to switch roles live during a walkthrough:
-     - `JF-C-00101` — **Rameshbhai Patel** (`RETAIL` / `SILVER`, ₹84,500 lifetime spend)
-     - `JF-D-00031` — **Shree Ganesh Agro & Hardware** (`DEALER` / `GOLD`, GSTIN `24AABCS1429B1Z5`, ₹4,60,000 spend — ₹40,000 away from Platinum)
-     - `JF-D-00008` — **Saurashtra Pipe Distributors Pvt. Ltd.** (`DISTRIBUTOR` / `PLATINUM`, GSTIN `24AADCS8821K1Z9`, ₹12,80,000 spend)
-     - `JF-A-00001` — **Rajesh Kotadiya** (`ADMIN`)
-   - Seeded with **26 total customers**, **128 orders** across 6 months, **3 schemes**, **2 sample RFQs**, and **3 sample enquiries**.
-
-4. **Cart & Demo Checkout Flow**
-   - **`/cart` & `/checkout`** — Variant-aware cart, validated billing form (auto-prefilled from the active demo user), payment method selector, Demo Razorpay Simulator Modal, and `/payment/success`, `/payment/failed`, `/payment/pending` screens.
-
----
-
-## Roadmap (Remaining Milestones)
-
-- **M2:** Persist checkout orders to SQLite against the active Customer ID + build `/account` dashboard (Customer ID profile, lifetime sales, monthly trend chart, Silver/Gold/Platinum progress bar, live eligible schemes, order history, and 1-click reorder).
-- **M3:** Build `/admin` analytics dashboard, `/admin/customers` searchable ledger + customer detail + mock scheme assignment, admin RFQ & enquiry management, and `/dealer` Quick Order (SKU/CSV) + Request Quote (RFQ) flow.
-
----
-
-## Getting Started (Zero Setup)
-
-1. Install dependencies:
+1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-2. Ensure `.env` exists (already included locally, or copy `.env.example`):
+2. **Configure environment variables (`.env.local` and `.env`):**
+   Copy `.env.example` to `.env.local` (and `.env` for Prisma CLI) and ensure `SESSION_SECRET` is at least 32 characters long (the server will fail fast at boot if `SESSION_SECRET` is missing or too short):
    ```env
    DATABASE_URL="file:./dev.db"
+   SESSION_SECRET="replace-with-a-secure-random-string-at-least-32-chars"
+   RAZORPAY_KEY_ID=
+   RAZORPAY_KEY_SECRET=
+   RAZORPAY_WEBHOOK_SECRET=
    ```
 
-3. Generate Prisma client, push SQLite schema, and seed demo data (only needed after a fresh clone or DB reset — the app also auto-seeds if empty):
+3. **Generate Prisma client, apply migrations, and seed demo accounts/orders:**
+   > Stop any running `npm run dev` server first on Windows so `query_engine-windows.dll.node` is not locked.
    ```bash
-   npx prisma generate
-   npm run db:push
-   npm run db:seed
+   npm run setup
    ```
+   (`setup` runs `prisma generate && prisma migrate deploy && tsx prisma/seed.ts`.)
 
-4. Start the development server:
+4. **Start the development server:**
    ```bash
    npm run dev
    ```
 
 5. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Demo Accounts (Seeded Mock Data Only)
+
+- **Customer Portal (`/login` → Customer tab):**
+  - Email: `customer@demo.com`
+  - Password: `demo123`
+  - Customer ID: `JF-C-00001` (Ramesh Patel; plus 5 additional seeded demo customers `JF-C-00002`–`JF-C-00006` and 18 seeded orders)
+- **Admin Portal (`/login?portal=admin` → R. K. Irrigation Admin tab):**
+  - Email: `admin@rkirrigation.demo`
+  - Password: `admin123`
+  - Role: `ADMIN` (can view all orders on `/admin/orders` and update statuses `Placed → Confirmed → Dispatched → Delivered`)
 
 ---
 

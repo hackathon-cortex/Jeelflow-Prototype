@@ -1,46 +1,47 @@
 @import "tailwindcss";
+@config "../../tailwind.config.ts";
 
 :root {
-  --jf-primary: #0da0d8;
-  --jf-primary-dark: #0980ae;
-  --jf-primary-light: #e6f6fc;
-  --jf-dark: #08111d;
-  --jf-ink: #1e293b;
-  --jf-muted: #64748b;
-  --jf-border: #e2e8f0;
-  --jf-surface: #f8fafc;
-  --font-poppins: "Poppins";
-  --font-roboto: "Roboto";
+  --jf-bg: #faf8f4;
+  --jf-linen: #f0e9df;
+  --jf-linen-soft: #faf7f2;
+  --jf-charcoal: #141413;
+  --jf-muted: #57524b;
+  --jf-brass: #9a7442;
+  --jf-brass-dark: #7d5b2d;
+  --jf-hairline: #e4ddd3;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--jf-bg);
+  color: var(--jf-charcoal);
 }
 
 body {
-  font-family: var(--font-roboto), system-ui, -apple-system, sans-serif;
-  color: var(--jf-ink);
-  background-color: #ffffff;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  color: var(--jf-charcoal);
+  background-color: var(--jf-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-h1, h2, h3, h4, h5, h6, .font-heading {
-  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
-}
-
-/* Subtle architectural blueprint grid for industrial hero */
-.bg-engineering-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 36px 36px;
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display {
+  font-family: var(--font-display), system-ui, -apple-system, sans-serif;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars cleanly for horizontal category chips */
+/* Hide scrollbars cleanly for horizontal filter bars */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -49,21 +50,21 @@ h1, h2, h3, h4, h5, h6, .font-heading {
   scrollbar-width: none;
 }
 
-/* Crisp industrial scrollbar */
+/* Restrained editorial scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f4efe8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #c8bfb2;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #8d6e3f;
 }

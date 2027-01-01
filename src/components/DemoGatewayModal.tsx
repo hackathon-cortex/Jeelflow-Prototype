@@ -60,18 +60,18 @@ export function DemoGatewayModal({
       aria-modal="true"
       aria-labelledby="gateway-checkout-title"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-2xl">
+      <div className="w-full max-w-md overflow-hidden border border-[#E4DDD3] bg-white shadow-2xl">
         {/* Razorpay Header */}
-        <div className="flex items-center justify-between bg-[#072654] px-5 py-4 text-white">
+        <div className="flex items-center justify-between bg-[#141413] px-5 py-4 text-[#FAF8F4]">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-[#3395ff] text-base font-extrabold text-white">
+            <div className="flex h-9 w-9 items-center justify-center bg-[#C29B61] text-base font-bold text-[#141413]">
               R
             </div>
             <div>
-              <h3 id="gateway-checkout-title" className="text-sm font-bold">
+              <h3 id="gateway-checkout-title" className="font-display text-sm font-semibold">
                 JeelFlow — Razorpay Checkout
               </h3>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px] text-[#FAF8F4]/70">
                 R. K. Irrigation Systems Limited
               </p>
             </div>
@@ -81,35 +81,35 @@ export function DemoGatewayModal({
             onClick={onClose}
             disabled={submitting !== null}
             aria-label="Close payment window"
-            className="rounded p-1 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-40"
+            className="p-1 text-[#FAF8F4]/70 hover:bg-white/10 hover:text-white disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Summary */}
-        <div className="space-y-2.5 border-b border-slate-200 bg-slate-50 px-5 py-4 text-xs">
+        <div className="space-y-2.5 border-b border-[#E4DDD3] bg-[#FAF8F4] px-5 py-4 text-xs">
           <div className="flex justify-between">
-            <span className="text-slate-500">Order Reference</span>
-            <span className="font-mono font-semibold text-slate-900">
+            <span className="text-[#57524B]">Order Reference</span>
+            <span className="font-mono font-semibold text-[#141413]">
               {orderId}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-500">Customer</span>
-            <span className="font-semibold text-slate-900">
+            <span className="text-[#57524B]">Customer</span>
+            <span className="font-semibold text-[#141413]">
               {customer.fullName} ({customer.phone})
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-slate-500">Payment Mode</span>
-            <span className="font-semibold text-slate-900">
+            <span className="text-[#57524B]">Payment Mode</span>
+            <span className="font-semibold text-[#141413]">
               {METHOD_LABELS[paymentMethod]}
             </span>
           </div>
-          <div className="flex items-baseline justify-between border-t border-slate-200 pt-2">
-            <span className="font-bold text-slate-700">Payable Amount</span>
-            <span className="text-lg font-bold text-[#072654]">
+          <div className="flex items-baseline justify-between border-t border-[#E4DDD3] pt-2">
+            <span className="font-semibold text-[#57524B]">Payable Amount</span>
+            <span className="font-display text-lg font-semibold tabular-nums text-[#141413]">
               {formatINR(totals.totalAmount)}
             </span>
           </div>

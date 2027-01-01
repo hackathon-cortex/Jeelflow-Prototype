@@ -57,26 +57,29 @@ export function PaymentMethodSelector({
   onSelect,
 }: PaymentMethodSelectorProps) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-6">
+    <div className="border border-[#E4DDD3] bg-white p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            2. Payment Method
+          <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+            Step 02
+          </p>
+          <h2 className="mt-1 font-display text-xl font-medium text-[#141413]">
+            Payment Method
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-[#57524B]">
             Select your preferred payment option powered by{" "}
-            <strong>Razorpay</strong>
+            <strong className="text-[#141413]">Razorpay</strong>
           </p>
         </div>
 
         {/* Razorpay Brand Pill */}
-        <div className="inline-flex items-center gap-2 rounded-md border border-[#2b84ea]/30 bg-[#eef6ff] px-3 py-1.5">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#072654] text-[11px] font-extrabold text-[#3395ff]">
+        <div className="inline-flex items-center gap-2 border border-[#E4DDD3] bg-[#FAF8F4] px-3 py-1.5">
+          <span className="inline-flex h-5 w-5 items-center justify-center bg-[#141413] text-[11px] font-bold text-[#C29B61]">
             R
           </span>
           <div className="text-left leading-tight">
-            <p className="text-[11px] font-bold text-[#072654]">Razorpay</p>
-            <p className="text-[10px] text-slate-600">Trusted Gateway</p>
+            <p className="text-[11px] font-semibold text-[#141413]">Razorpay</p>
+            <p className="text-[10px] text-[#57524B]">Trusted Gateway</p>
           </div>
         </div>
       </div>
@@ -96,31 +99,31 @@ export function PaymentMethodSelector({
               role="radio"
               aria-checked={active}
               onClick={() => onSelect(opt.id)}
-              className={`flex items-start gap-3.5 rounded-lg border p-4 text-left transition ${
+              className={`flex items-start gap-3.5 border p-4 text-left transition ${
                 active
-                  ? "border-[#0da0d8] bg-[#e6f6fc]/60 ring-2 ring-[#0da0d8]/25"
-                  : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                  ? "border-[#141413] bg-[#F0E9DF]/65"
+                  : "border-[#E4DDD3] bg-white hover:border-[#141413]/50 hover:bg-[#FAF8F4]"
               }`}
             >
               <div
-                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md ${
+                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center ${
                   active
-                    ? "bg-[#0da0d8] text-white"
-                    : "bg-slate-100 text-slate-600"
+                    ? "bg-[#141413] text-[#C29B61]"
+                    : "bg-[#F0E9DF] text-[#57524B]"
                 }`}
               >
                 <Icon className="h-4 w-4" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-slate-900">
+                  <span className="text-sm font-semibold text-[#141413]">
                     {opt.label}
                   </span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                  <span className="border border-[#E4DDD3] bg-[#FAF8F4] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#8D6E3F]">
                     {opt.badge}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1 text-xs leading-relaxed text-[#57524B]">
                   {opt.subtitle}
                 </p>
               </div>
@@ -129,8 +132,8 @@ export function PaymentMethodSelector({
         })}
       </div>
 
-      <div className="mt-5 flex items-start gap-2.5 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#0da0d8]" />
+      <div className="mt-5 flex items-start gap-2.5 border border-[#E4DDD3] bg-[#FAF8F4] p-3 text-xs text-[#57524B]">
+        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#9A7442]" />
         <p>
           <strong>256-bit Encrypted Checkout:</strong> Card details, UPI PINs,
           and net banking credentials are entered directly inside

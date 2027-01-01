@@ -1,9 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { Mail, MapPin, Phone } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import type { ProductCategory } from "@/types";
+import { Wordmark } from "@/components/Wordmark";
 
 interface FooterProps {
   categories: ProductCategory[];
@@ -11,122 +10,133 @@ interface FooterProps {
 
 export function Footer({ categories }: FooterProps) {
   return (
-    <footer className="bg-[#0b1220] text-slate-300">
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        {/* Column 1: Brand */}
-        <div>
-          <div className="inline-block rounded-xl bg-white px-3 py-2">
-            <Image
-              src="/images/jeelflow/f_logo-dark.png"
-              alt="JeelFlow"
-              width={132}
-              height={34}
-              className="h-8 w-auto object-contain"
-            />
+    <footer className="overflow-hidden bg-[#111111] text-[#F4EFE8]">
+      <div className="mx-auto max-w-[1360px] px-6 pt-20 sm:px-10 lg:pt-28">
+        {/* Top Minimal 4-Column Row */}
+        <div className="grid grid-cols-1 gap-12 border-b border-white/15 pb-16 sm:grid-cols-2 lg:grid-cols-4">
+          {/* Column 1: Collections */}
+          <div>
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B08D57]">
+              Collections
+            </h3>
+            <ul className="mt-5 space-y-2.5 text-xs text-[#F4EFE8]/75">
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/products?category=${cat.id}`}
+                    className="transition hover:text-white"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-slate-400">
-            {COMPANY_INFO.legalName} — ISO 9001:2015 manufacturer of JeelFlow
-            &amp; Waterzone piping systems and submersible pumps.
-          </p>
-        </div>
 
-        {/* Column 2: Products */}
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            Products
-          </h3>
-          <ul className="mt-4 space-y-2.5 text-xs">
-            {categories.map((cat) => (
-              <li key={cat.id}>
-                <Link
-                  href={`/products?category=${cat.id}`}
-                  className="text-slate-400 transition hover:text-[#0da0d8]"
-                >
-                  {cat.name}
+          {/* Column 2: Studio */}
+          <div>
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B08D57]">
+              Studio
+            </h3>
+            <ul className="mt-5 space-y-2.5 text-xs text-[#F4EFE8]/75">
+              <li>
+                <Link href="/studio" className="transition hover:text-white">
+                  Manufacturing &amp; Craft
                 </Link>
               </li>
-            ))}
-          </ul>
+              <li>
+                <Link href="/studio#studio" className="transition hover:text-white">
+                  ISO 9001:2015 Standards
+                </Link>
+              </li>
+              <li>
+                <Link href="/products" className="transition hover:text-white">
+                  Full Archive
+                </Link>
+              </li>
+              <li>
+                <Link href="/wishlist" className="transition hover:text-white">
+                  Saved Wishlist
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 3: Dealers */}
+          <div>
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B08D57]">
+              Dealers &amp; Account
+            </h3>
+            <ul className="mt-5 space-y-2.5 text-xs text-[#F4EFE8]/75">
+              <li>
+                <Link href="/dealers" className="transition hover:text-white">
+                  Dealer Tier Programme
+                </Link>
+              </li>
+              <li>
+                <Link href="/login" className="transition hover:text-white">
+                  Sign In Portal
+                </Link>
+              </li>
+              <li>
+                <Link href="/account" className="transition hover:text-white">
+                  My Account &amp; Rewards
+                </Link>
+              </li>
+              <li>
+                <Link href="/cart" className="transition hover:text-white">
+                  Shopping Cart
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Contact */}
+          <div>
+            <h3 className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#B08D57]">
+              Contact
+            </h3>
+            <div className="mt-5 space-y-3 text-xs leading-relaxed text-[#F4EFE8]/75">
+              <p>{COMPANY_INFO.addressLines.join(", ")}</p>
+              <p>
+                <a
+                  href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
+                  className="transition hover:text-white"
+                >
+                  {COMPANY_INFO.phone}
+                </a>
+              </p>
+              <p>
+                <a
+                  href={`mailto:${COMPANY_INFO.email}`}
+                  className="transition hover:text-white"
+                >
+                  {COMPANY_INFO.email}
+                </a>
+              </p>
+              <p className="pt-1 text-[11px] text-[#F4EFE8]/50">
+                <Link href="/contact" className="hover:text-[#B08D57]">
+                  Works &amp; Trade Desk →
+                </Link>
+              </p>
+            </div>
+          </div>
         </div>
 
-        {/* Column 3: Company */}
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            Company
-          </h3>
-          <ul className="mt-4 space-y-2.5 text-xs">
-            <li>
-              <Link href="/#about" className="text-slate-400 transition hover:text-[#0da0d8]">
-                About Us
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/#infrastructure"
-                className="text-slate-400 transition hover:text-[#0da0d8]"
-              >
-                Infrastructure
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/#quality"
-                className="text-slate-400 transition hover:text-[#0da0d8]"
-              >
-                Quality &amp; ISO
-              </Link>
-            </li>
-            <li>
-              <Link href="/contact" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Contact
-              </Link>
-            </li>
-            <li>
-              <Link href="/login" className="text-slate-400 transition hover:text-[#0da0d8]">
-                Dealer Portal
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 4: Contact */}
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-white">
-            Works &amp; Contact
-          </h3>
-          <ul className="mt-4 space-y-3 text-xs text-slate-400">
-            <li className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
-              <span>{COMPANY_INFO.addressLines.join(", ")}</span>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Phone className="h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
-              <a
-                href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
-                className="hover:text-white"
-              >
-                {COMPANY_INFO.phone}
-              </a>
-            </li>
-            <li className="flex items-center gap-2.5">
-              <Mail className="h-3.5 w-3.5 shrink-0 text-[#0da0d8]" />
-              <a href={`mailto:${COMPANY_INFO.email}`} className="hover:text-white">
-                {COMPANY_INFO.email}
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="border-t border-slate-800/80 py-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:flex-row sm:px-6">
+        {/* Legal Row */}
+        <div className="flex flex-col items-start justify-between gap-4 py-8 text-[11px] text-[#F4EFE8]/50 sm:flex-row sm:items-center">
           <p>
-            © {new Date().getFullYear()} {COMPANY_INFO.brandName} —{" "}
-            {COMPANY_INFO.legalName}.
+            © {new Date().getFullYear()} {COMPANY_INFO.brandName} ·{" "}
+            {COMPANY_INFO.legalName} · CIN {COMPANY_INFO.cin}
           </p>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-medium text-slate-400">
-            Prototype — demo data
-          </span>
+          <p className="uppercase tracking-[0.16em]">
+            Prototype — Demo Pricing &amp; Stock Data
+          </p>
+        </div>
+
+        {/* Giant Faded Editorial Wordmark */}
+        <div className="-mx-2 pb-4 pt-4">
+          <Wordmark variant="footer" />
         </div>
       </div>
     </footer>

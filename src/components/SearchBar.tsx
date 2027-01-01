@@ -19,7 +19,7 @@ export function SearchBar({
   value,
   initialQuery = "",
   onSearchChange,
-  placeholder = "Search pipes, pumps, fittings...",
+  placeholder = "Search pipes, brass fittings, pumps...",
   navigateOnSubmit = true,
   className = "",
   tone = "light",
@@ -43,7 +43,9 @@ export function SearchBar({
     e.preventDefault();
     if (navigateOnSubmit) {
       const trimmed = query.trim();
-      router.push(trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : "/products");
+      router.push(
+        trimmed ? `/products?q=${encodeURIComponent(trimmed)}` : "/products"
+      );
     }
   };
 
@@ -57,8 +59,8 @@ export function SearchBar({
       aria-label="Product catalogue search"
     >
       <Search
-        className={`pointer-events-none absolute left-3.5 h-4 w-4 ${
-          isGlass ? "text-white/70" : "text-slate-400"
+        className={`pointer-events-none absolute left-0 h-4 w-4 ${
+          isGlass ? "text-white/70" : "text-[#525252]"
         }`}
       />
       <input
@@ -67,12 +69,12 @@ export function SearchBar({
         onChange={(e) => handleInput(e.target.value)}
         placeholder={placeholder}
         aria-label="Search products"
-        className={`w-full rounded-xl border pl-10 text-sm transition focus:outline-none focus:ring-2 ${
-          compact ? "py-2 pr-16" : "py-2.5 pr-24"
+        className={`w-full border-b bg-transparent pl-7 text-sm transition focus:outline-none ${
+          compact ? "py-2 pr-14" : "py-2.5 pr-16"
         } ${
           isGlass
-            ? "border-white/25 bg-white/10 text-white placeholder:text-white/70 backdrop-blur-md focus:border-[#0da0d8] focus:ring-[#0da0d8]/30"
-            : "border-slate-200 bg-slate-50 text-slate-900 placeholder:text-slate-400 focus:border-[#0da0d8] focus:bg-white focus:ring-[#0da0d8]/20"
+            ? "border-white/30 text-white placeholder:text-white/55 focus:border-[#B08D57]"
+            : "border-[#E4DDD3] text-[#111111] placeholder:text-[#525252]/65 focus:border-[#111111]"
         }`}
       />
       {query && (
@@ -80,20 +82,24 @@ export function SearchBar({
           type="button"
           onClick={() => handleInput("")}
           aria-label="Clear search"
-          className={`absolute rounded p-1 ${
-            compact ? "right-14" : "right-20"
-          } ${isGlass ? "text-white/70 hover:text-white" : "text-slate-400 hover:text-slate-600"}`}
+          className={`absolute p-1 ${compact ? "right-10" : "right-12"} ${
+            isGlass
+              ? "text-white/60 hover:text-white"
+              : "text-[#525252] hover:text-[#111111]"
+          }`}
         >
           <X className="h-3.5 w-3.5" />
         </button>
       )}
       <button
         type="submit"
-        className={`absolute right-1.5 rounded-lg bg-[#0da0d8] font-semibold text-white transition hover:bg-[#0980ae] ${
-          compact ? "px-2.5 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
+        className={`absolute right-0 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+          isGlass
+            ? "text-[#B08D57] hover:text-white"
+            : "text-[#111111] hover:text-[#8D6E3F]"
         }`}
       >
-        Go
+        Search
       </button>
     </form>
   );

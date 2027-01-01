@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import { ensureSeeded, prisma } from "@/lib/db";
+import { requireApiRole } from "@/lib/auth";
 
 interface VerifyRequestBody {
   mode?: "demo" | "razorpay_test";
+  dbOrderId?: string;
   // Razorpay Standard Checkout payload
   razorpay_order_id?: string;
   razorpay_payment_id?: string;
@@ -14,7 +17,18 @@ interface VerifyRequestBody {
 
 export async function POST(request: Request) {
   try {
+    await ensureSeeded();
+    const auth = await requireApiRole("CUSTOMER");
+    if ("error" in auth) return auth.error;
+
     const body = (await request.json()) as VerifyRequestBody;
+
+    // Resolve persisted order owned by this customer
+    const dbOrder = body.dbOrderId
+      ? await prisma.order.findFirst({
+          where: { id: body.dbOrderId, userId: auth.user.id },
+        })
+      : null;
 
     // 1. Live / Test Razorpay Signature Verification
     if (body.mode === "razorpay_test") {
@@ -58,6 +72,12 @@ export async function POST(request: Request) {
         crypto.timingSafeEqual(expectedBuf, receivedBuf);
 
       if (!isSignatureValid) {
+        if (dbOrder) {
+          await prisma.order.update({
+            where: { id: dbOrder.id },
+            data: { paymentStatus: "FAILED" },
+          });
+        }
         return NextResponse.json(
           {
             verified: false,
@@ -71,18 +91,26 @@ export async function POST(request: Request) {
         );
       }
 
+      if (dbOrder) {
+        await prisma.$transaction([
+          prisma.order.update({
+            where: { id: dbOrder.id },
+            data: { paymentStatus: "PAID", paymentId, status: "Placed" },
+          }),
+          prisma.userCartItem.deleteMany({ where: { userId: auth.user.id } }),
+        ]);
+      }
+
       return NextResponse.json({
         verified: true,
         status: "success",
         mode: "razorpay_test",
-        orderId,
+        orderId: dbOrder?.orderNumber ?? orderId,
         paymentId,
-        webhookNote:
-          "Production deployments must also verify asynchronous Razorpay webhooks using RAZORPAY_WEBHOOK_SECRET.",
       });
     }
 
-    // 2. Clearly Labelled Demo Mode Simulation
+    // 2. Demo Mode Simulation (persisted to SQLite)
     const orderId = body.demo_order_id?.trim() ?? "";
     const outcome = body.demo_outcome ?? "failed";
 
@@ -102,14 +130,32 @@ export async function POST(request: Request) {
       const demoPaymentId = `pay_demo_${Date.now()}_${crypto
         .randomBytes(3)
         .toString("hex")}`;
+
+      if (dbOrder) {
+        await prisma.$transaction([
+          prisma.order.update({
+            where: { id: dbOrder.id },
+            data: {
+              paymentStatus: "PAID",
+              paymentId: demoPaymentId,
+              status: "Placed",
+            },
+          }),
+          prisma.userCartItem.deleteMany({ where: { userId: auth.user.id } }),
+        ]);
+      } else {
+        await prisma.userCartItem.deleteMany({ where: { userId: auth.user.id } });
+      }
+
       return NextResponse.json({
         verified: false,
         demo: true,
         status: "success",
         mode: "demo",
-        orderId,
+        orderId: dbOrder?.orderNumber ?? orderId,
+        orderNumber: dbOrder?.orderNumber,
         paymentId: demoPaymentId,
-        message: "DEMONSTRATION ONLY: Simulated payment success.",
+        message: "DEMONSTRATION ONLY: Order placed and saved.",
       });
     }
 
@@ -117,14 +163,30 @@ export async function POST(request: Request) {
       const demoPaymentId = `pay_demo_pend_${crypto
         .randomBytes(3)
         .toString("hex")}`;
+
+      if (dbOrder) {
+        await prisma.order.update({
+          where: { id: dbOrder.id },
+          data: { paymentStatus: "PENDING", paymentId: demoPaymentId },
+        });
+      }
+
       return NextResponse.json({
         verified: false,
         demo: true,
         status: "pending",
         mode: "demo",
-        orderId,
+        orderId: dbOrder?.orderNumber ?? orderId,
+        orderNumber: dbOrder?.orderNumber,
         paymentId: demoPaymentId,
         message: "DEMONSTRATION ONLY: Simulated bank/UPI confirmation pending.",
+      });
+    }
+
+    if (dbOrder) {
+      await prisma.order.update({
+        where: { id: dbOrder.id },
+        data: { paymentStatus: "FAILED", paymentId: null },
       });
     }
 
@@ -133,8 +195,10 @@ export async function POST(request: Request) {
       demo: true,
       status: "failed",
       mode: "demo",
-      orderId,
-      error: "Payment declined by issuer or UPI. Please try again or choose another payment method.",
+      orderId: dbOrder?.orderNumber ?? orderId,
+      orderNumber: dbOrder?.orderNumber,
+      error:
+        "Payment declined by issuer or UPI. Please try again or choose another payment method.",
     });
   } catch {
     return NextResponse.json(

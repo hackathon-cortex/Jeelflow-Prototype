@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 
 export function ContactEnquiryForm() {
   const [type, setType] = useState("DEALERSHIP");
@@ -58,20 +58,22 @@ export function ContactEnquiryForm() {
 
   if (submittedId) {
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8 text-center">
-        <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-        <h3 className="mt-3 text-lg font-bold text-slate-900">
-          Enquiry Saved to JeelFlow CRM Inbox
+      <div className="border border-[#E4DDD3] bg-white p-10 text-center">
+        <CheckCircle2 className="mx-auto h-9 w-9 text-[#B08D57]" />
+        <h3 className="mt-4 font-display text-2xl font-medium text-[#111111]">
+          Enquiry Received
         </h3>
-        <p className="mt-1.5 text-sm text-slate-600">
-          Reference ID: <span className="font-mono font-semibold">{submittedId}</span>.
-          Our Rajkot sales &amp; dealership team can view this enquiry live in the
-          Admin Inbox.
+        <p className="mt-2 text-sm text-[#525252]">
+          Reference ID:{" "}
+          <span className="font-mono font-semibold text-[#111111]">
+            {submittedId}
+          </span>
+          . Saved directly to the JeelFlow SQLite Enquiry ledger.
         </p>
         <button
           type="button"
           onClick={() => setSubmittedId(null)}
-          className="mt-5 rounded-lg bg-[#0da0d8] px-4 py-2 text-xs font-bold text-white hover:bg-[#0980ae]"
+          className="mt-6 bg-[#111111] px-6 py-3 text-[11px] font-medium uppercase tracking-[0.18em] text-[#F4EFE8] transition hover:bg-[#2A2A2A]"
         >
           Send Another Enquiry
         </button>
@@ -79,34 +81,45 @@ export function ContactEnquiryForm() {
     );
   }
 
+  const underlineField =
+    "mt-1.5 w-full border-b border-[#CFC7BA] bg-transparent py-2.5 text-sm text-[#111111] placeholder:text-[#525252]/55 transition focus:border-[#111111] focus:outline-none";
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_6px_24px_rgba(15,23,42,0.04)] sm:p-8"
+      className="border border-[#E4DDD3] bg-white p-7 sm:p-10"
     >
-      <h2 className="text-xl font-bold text-slate-900">
-        Send a Commercial or Dealership Enquiry
-      </h2>
-      <p className="mt-1 text-xs text-slate-500">
-        Submissions persist directly into the SQLite Enquiry table for management
-        review.
-      </p>
+      <div className="border-b border-[#E4DDD3] pb-5">
+        <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#8D6E3F]">
+          Direct Submission
+        </p>
+        <h3 className="mt-1.5 font-display text-2xl font-medium text-[#111111]">
+          Send a Commercial or Trade Enquiry
+        </h3>
+      </div>
 
       {error && (
-        <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <div
+          role="alert"
+          className="mt-5 border border-rose-300 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-800"
+        >
           {error}
         </div>
       )}
 
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-type"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             Enquiry Type
           </label>
           <select
+            id="enquiry-type"
             value={type}
             onChange={(e) => setType(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           >
             <option value="DEALERSHIP">Authorized Dealership / Distributorship</option>
             <option value="BULK_ORDER">Bulk Project / Contractor Order</option>
@@ -116,84 +129,108 @@ export function ContactEnquiryForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-name"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             Full Name *
           </label>
           <input
+            id="enquiry-name"
             required
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Bharatbhai Jadeja"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-company"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             Firm / Company Name
           </label>
           <input
+            id="enquiry-company"
             type="text"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="e.g. Jadeja Hardware & Pumps"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-email"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             Email *
           </label>
           <input
+            id="enquiry-email"
             required
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.in"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-phone"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             Phone Number *
           </label>
           <input
+            id="enquiry-phone"
             required
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="e.g. 9825012345"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+          <label
+            htmlFor="enquiry-city"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
             City / District &amp; State
           </label>
           <input
+            id="enquiry-city"
             type="text"
             value={city}
             onChange={(e) => setCity(e.target.value)}
             placeholder="e.g. Morbi, Gujarat"
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            className={underlineField}
           />
         </div>
 
         <div className="sm:col-span-2">
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
-            Message / Product Requirement *
+          <label
+            htmlFor="enquiry-message"
+            className="block text-[10px] font-medium uppercase tracking-[0.18em] text-[#525252]"
+          >
+            Message / Specification *
           </label>
           <textarea
+            id="enquiry-message"
             required
-            rows={4}
+            rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            placeholder="Share product lines, pipe sizes, or dealership territory interest..."
-            className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#0da0d8] focus:outline-none"
+            placeholder="Share product lines, pipe sizes, or dealership territory..."
+            className={underlineField}
           />
         </div>
       </div>
@@ -201,7 +238,7 @@ export function ContactEnquiryForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0da0d8] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0980ae] disabled:opacity-60"
+        className="mt-8 inline-flex w-full items-center justify-center gap-2 bg-[#111111] px-6 py-4 text-xs font-medium uppercase tracking-[0.2em] text-[#F4EFE8] transition hover:bg-[#2A2A2A] disabled:opacity-50"
       >
         {submitting ? (
           <>
@@ -209,10 +246,7 @@ export function ContactEnquiryForm() {
             Submitting...
           </>
         ) : (
-          <>
-            <Send className="h-4 w-4" />
-            Submit Enquiry
-          </>
+          "Submit Enquiry →"
         )}
       </button>
     </form>

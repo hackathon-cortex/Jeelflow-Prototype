@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getHeroDemoAccounts } from "@/lib/auth";
+import { getSession } from "@/server/auth/session";
 
 export async function GET() {
-  const [user, heroAccounts] = await Promise.all([
-    getCurrentUser(),
-    getHeroDemoAccounts(),
-  ]);
-  return NextResponse.json({ user, heroAccounts });
+  const user = await getSession();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  return NextResponse.json({ user });
 }

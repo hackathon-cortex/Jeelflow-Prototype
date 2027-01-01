@@ -5,10 +5,9 @@ import { Minus, Plus } from "lucide-react";
 
 interface QuantitySelectorProps {
   quantity: number;
-  onChange: (next: number) => void;
+  onChange: (nextQty: number) => void;
   min?: number;
   max?: number;
-  size?: "sm" | "md";
   label?: string;
 }
 
@@ -17,24 +16,28 @@ export function QuantitySelector({
   onChange,
   min = 1,
   max = 999,
-  size = "sm",
   label = "Quantity",
 }: QuantitySelectorProps) {
-  const heightClass = size === "sm" ? "h-8" : "h-10";
-  const btnWidth = size === "sm" ? "w-8" : "w-10";
+  const decrement = () => {
+    if (quantity > min) onChange(quantity - 1);
+  };
+
+  const increment = () => {
+    if (quantity < max) onChange(quantity + 1);
+  };
 
   return (
     <div
-      className={`inline-flex items-center rounded-md border border-slate-300 bg-white ${heightClass}`}
+      className="inline-flex items-center border border-[#E4DDD3] bg-white"
       role="group"
       aria-label={label}
     >
       <button
         type="button"
-        onClick={() => onChange(Math.max(min, quantity - 1))}
+        onClick={decrement}
         disabled={quantity <= min}
         aria-label="Decrease quantity"
-        className={`flex h-full ${btnWidth} items-center justify-center border-r border-slate-200 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40`}
+        className="flex h-11 w-10 items-center justify-center text-[#111111] transition hover:bg-[#F4EFE8] disabled:opacity-35"
       >
         <Minus className="h-3.5 w-3.5" />
       </button>
@@ -50,14 +53,14 @@ export function QuantitySelector({
             onChange(Math.max(min, Math.min(max, parsed)));
           }
         }}
-        className="h-full w-12 bg-transparent text-center text-sm font-semibold text-slate-900 focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-11 w-12 border-x border-[#E4DDD3] bg-transparent text-center text-xs font-semibold text-[#111111] tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"
-        onClick={() => onChange(Math.min(max, quantity + 1))}
+        onClick={increment}
         disabled={quantity >= max}
         aria-label="Increase quantity"
-        className={`flex h-full ${btnWidth} items-center justify-center border-l border-slate-200 text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40`}
+        className="flex h-11 w-10 items-center justify-center text-[#111111] transition hover:bg-[#F4EFE8] disabled:opacity-35"
       >
         <Plus className="h-3.5 w-3.5" />
       </button>

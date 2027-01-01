@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { ensureSeeded, prisma } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
-import { getEffectiveDealerPrice } from "@/lib/tiers";
-import { calculateOrderTotals } from "@/lib/pricing";
+import { requireApiRole } from "@/lib/auth";
+import { calculateOrderTotals, round2 } from "@/lib/pricing";
 import { validateCustomerDetails } from "@/lib/validation";
 import { CustomerDetails, PaymentMethodType } from "@/types";
 
@@ -25,9 +24,18 @@ const VALID_METHODS = new Set<PaymentMethodType>([
   "net_banking",
 ]);
 
+async function generateOrderNumber(): Promise<string> {
+  const count = await prisma.order.count();
+  const suffix = crypto.randomBytes(2).toString("hex").toUpperCase();
+  return `JF-ORD-2026-${1001 + count}-${suffix}`;
+}
+
 export async function POST(request: Request) {
   try {
     await ensureSeeded();
+    const auth = await requireApiRole("CUSTOMER");
+    if ("error" in auth) return auth.error;
+
     const body = (await request.json()) as CreateOrderRequestBody;
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -55,17 +63,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const activeUser = await getCurrentUser();
-
-    // Resolve prices strictly from server-side Prisma ProductVariant catalogue
     const verifiedItems: Array<{
       productId: string;
       variantId: string;
       sku: string;
       name: string;
+      categoryId: string;
       demoPrice: number;
       quantity: number;
-      selectedSize?: string;
+      selectedSize: string;
     }> = [];
 
     for (const reqItem of body.items) {
@@ -95,37 +101,64 @@ export async function POST(request: Request) {
         );
       }
 
-      const effectivePrice = getEffectiveDealerPrice(
-        variant.demoPrice,
-        activeUser?.role,
-        activeUser?.tierDiscountPct ?? 0
-      );
-
       verifiedItems.push({
         productId: variant.productId,
         variantId: variant.id,
         sku: variant.sku,
         name: variant.product.name,
-        demoPrice: effectivePrice,
+        categoryId: variant.product.categoryId,
+        demoPrice: variant.demoPrice,
         quantity: qty,
         selectedSize: reqItem.selectedSize ?? variant.sizeLabel,
       });
     }
 
     const totals = calculateOrderTotals(verifiedItems);
-    const receipt = `jf_rcpt_${Date.now()}`;
-
     const demoOrderId = `order_demo_${Date.now()}_${crypto
       .randomBytes(3)
       .toString("hex")}`;
+    const orderNumber = await generateOrderNumber();
+
+    const dbOrder = await prisma.order.create({
+      data: {
+        orderNumber,
+        userId: auth.user.id,
+        customerId: auth.user.customerId,
+        status: "Placed",
+        paymentStatus: "PENDING",
+        paymentMethod: body.paymentMethod,
+        paymentId: demoOrderId,
+        subtotal: totals.subtotal,
+        discountAmount: totals.discountAmount ?? 0,
+        gstAmount: totals.gstAmount,
+        shippingAmount: totals.shippingAmount,
+        totalAmount: totals.totalAmount,
+        shippingAddressJson: JSON.stringify(customerCheck.normalized),
+        items: {
+          create: verifiedItems.map((i) => ({
+            productId: i.productId,
+            variantId: i.variantId,
+            sku: i.sku,
+            productName: i.name,
+            categoryId: i.categoryId,
+            sizeLabel: i.selectedSize,
+            unitPrice: i.demoPrice,
+            quantity: i.quantity,
+            lineTotal: round2(i.demoPrice * i.quantity),
+          })),
+        },
+      },
+    });
 
     return NextResponse.json({
       mode: "demo",
       orderId: demoOrderId,
+      dbOrderId: dbOrder.id,
+      orderNumber: dbOrder.orderNumber,
       keyId: null,
       amountPaise: totals.amountPaise,
       currency: "INR",
-      receipt,
+      receipt: orderNumber,
       totals,
       demoNotice:
         "DEMONSTRATION ONLY: Running in pitch prototype simulator mode.",

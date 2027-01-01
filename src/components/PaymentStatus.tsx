@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import {
   CheckCircle2,
@@ -27,12 +27,23 @@ const METHOD_DISPLAY: Record<string, string> = {
 };
 
 export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
-  const { isHydrated, loadOrderResult } = useCart();
+  const { isHydrated, items, loadOrderResult, clearCart } = useCart();
+  const clearedOnSuccessRef = useRef(false);
 
   const record = useMemo(
     () => (isHydrated ? loadOrderResult() : null),
     [isHydrated, loadOrderResult]
   );
+
+  // Guarantee cart stays cleared whenever /payment/success renders
+  useEffect(() => {
+    if (!isHydrated || expectedStatus !== "success") return;
+    if (clearedOnSuccessRef.current) return;
+    clearedOnSuccessRef.current = true;
+    if (items.length > 0) {
+      void clearCart();
+    }
+  }, [clearCart, expectedStatus, isHydrated, items.length]);
 
   if (!isHydrated) {
     return (
@@ -146,11 +157,11 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
                 </dd>
               </div>
 
-              <div className="rounded-md border border-slate-200 bg-white p-3.5">
-                <dt className="text-xs text-slate-500">
+              <div className="border border-[#E4DDD3] bg-white p-4">
+                <dt className="text-[11px] uppercase tracking-wider text-[#57524B]">
                   {expectedStatus === "success" ? "Amount Paid" : "Order Amount"}
                 </dt>
-                <dd className="mt-0.5 text-lg font-bold text-[#0980ae]">
+                <dd className="mt-1 font-display text-xl font-semibold tabular-nums text-[#141413]">
                   {formatINR(record.totals.totalAmount)}
                 </dd>
               </div>
@@ -205,34 +216,40 @@ export function PaymentStatus({ expectedStatus }: PaymentStatusProps) {
         )}
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-slate-200 bg-white px-6 py-5">
+        <div className="flex flex-wrap items-center justify-center gap-3 border-t border-[#E4DDD3] bg-[#FAF8F4] px-6 py-5">
           {(expectedStatus === "failed" || expectedStatus === "pending") && (
             <Link
               href="/checkout"
-              className="inline-flex items-center gap-2 rounded-md bg-[#0da0d8] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0980ae]"
+              className="inline-flex items-center gap-2 bg-[#141413] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FAF8F4] transition hover:bg-[#2A2926]"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-3.5 w-3.5" />
               Retry Payment
+            </Link>
+          )}
+
+          {expectedStatus === "success" && (
+            <Link
+              href="/account/orders"
+              className="inline-flex items-center gap-2 bg-[#141413] px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#FAF8F4] transition hover:bg-[#2A2926]"
+            >
+              View My Orders
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           )}
 
           <Link
             href="/products"
-            className={`inline-flex items-center gap-2 rounded-md px-5 py-2.5 text-sm font-bold transition ${
-              expectedStatus === "success"
-                ? "bg-[#0da0d8] text-white hover:bg-[#0980ae]"
-                : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
+            className="inline-flex items-center gap-2 border border-[#141413] bg-transparent px-5 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#141413] transition hover:bg-[#F0E9DF]"
           >
             Continue Shopping
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
 
           <Link
             href="/"
-            className="inline-flex items-center rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex items-center px-4 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#57524B] transition hover:text-[#141413]"
           >
-            Back to Home
+            Home
           </Link>
         </div>
       </div>

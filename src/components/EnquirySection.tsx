@@ -1,90 +1,84 @@
 import React from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { COMPANY_INFO } from "@/data/company";
 import { ContactEnquiryForm } from "@/components/ContactEnquiryForm";
+import { Reveal } from "@/components/Reveal";
 
 export function EnquirySection() {
   return (
     <section
       id="enquiry"
-      className="border-t border-slate-200/80 bg-[#e9f4fa] py-24 lg:py-28"
+      className="border-t border-[#E4DDD3] bg-[#F4EFE8] py-28 lg:py-36"
     >
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
-          {/* Left: Heading + Contact Details */}
-          <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#0da0d8]">
-              Direct Sales &amp; Dealership Desk
+      <div className="mx-auto max-w-[1360px] px-6 sm:px-10">
+        <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-12 lg:gap-20">
+          {/* Left: Oversized Heading + Direct Contact Metadata */}
+          <Reveal className="lg:col-span-5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-[#8D6E3F]">
+              Works &amp; Trade Desk
             </p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Partner With JeelFlow
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1.06] tracking-[-0.025em] text-[#111111] sm:text-5xl lg:text-6xl">
+              Let&apos;s build your water system.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Looking for authorized dealership terms, bulk project quotes, or
-              technical datasheets? Reach our Rajkot works directly.
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-[#525252] sm:text-base">
+              Dealership enquiries, project BOQs, or specification requests —
+              saved directly to our Rajkot works desk.
             </p>
 
-            <ul className="mt-8 space-y-5 text-sm text-slate-700">
-              <li className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0da0d8] shadow-xs ring-1 ring-slate-200/80">
-                  <MapPin className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="font-semibold text-slate-900">Factory &amp; Works</p>
-                  {COMPANY_INFO.addressLines.map((line) => (
-                    <p key={line} className="text-xs leading-relaxed text-slate-600">
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              </li>
+            <dl className="mt-12 space-y-6 border-t border-[#E4DDD3] pt-8 text-sm">
+              <div>
+                <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+                  Plant Address
+                </dt>
+                <dd className="mt-1.5 text-xs leading-relaxed text-[#111111] sm:text-sm">
+                  {COMPANY_INFO.addressLines.join(", ")}
+                </dd>
+              </div>
 
-              <li className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0da0d8] shadow-xs ring-1 ring-slate-200/80">
-                  <Phone className="h-4 w-4" />
-                </span>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                 <div>
-                  <p className="font-semibold text-slate-900">Phone</p>
-                  <a
-                    href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
-                    className="text-xs text-slate-600 hover:text-[#0da0d8]"
-                  >
-                    {COMPANY_INFO.phone}
-                  </a>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+                    Telephone
+                  </dt>
+                  <dd className="mt-1.5">
+                    <a
+                      href={`tel:${COMPANY_INFO.phone.replace(/\s+/g, "")}`}
+                      className="text-sm font-medium text-[#111111] transition hover:text-[#8D6E3F]"
+                    >
+                      {COMPANY_INFO.phone}
+                    </a>
+                  </dd>
                 </div>
-              </li>
 
-              <li className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0da0d8] shadow-xs ring-1 ring-slate-200/80">
-                  <Mail className="h-4 w-4" />
-                </span>
                 <div>
-                  <p className="font-semibold text-slate-900">Email</p>
-                  <a
-                    href={`mailto:${COMPANY_INFO.email}`}
-                    className="text-xs text-slate-600 hover:text-[#0da0d8]"
-                  >
-                    {COMPANY_INFO.email}
-                  </a>
+                  <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+                    Email
+                  </dt>
+                  <dd className="mt-1.5">
+                    <a
+                      href={`mailto:${COMPANY_INFO.email}`}
+                      className="text-sm font-medium text-[#111111] transition hover:text-[#8D6E3F]"
+                    >
+                      {COMPANY_INFO.email}
+                    </a>
+                  </dd>
                 </div>
-              </li>
+              </div>
 
-              <li className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0da0d8] shadow-xs ring-1 ring-slate-200/80">
-                  <Clock className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="font-semibold text-slate-900">Business Hours</p>
-                  <p className="text-xs text-slate-600">{COMPANY_INFO.hours}</p>
-                </div>
-              </li>
-            </ul>
-          </div>
+              <div>
+                <dt className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+                  Working Hours
+                </dt>
+                <dd className="mt-1.5 text-xs text-[#525252]">
+                  {COMPANY_INFO.hours}
+                </dd>
+              </div>
+            </dl>
+          </Reveal>
 
-          {/* Right: Enquiry Form */}
-          <div className="lg:col-span-7">
+          {/* Right: Underline-Style Editorial Form */}
+          <Reveal delay={0.08} className="lg:col-span-7">
             <ContactEnquiryForm />
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>

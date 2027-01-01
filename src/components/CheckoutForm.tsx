@@ -30,16 +30,19 @@ const INDIAN_STATES = [
 
 export function CheckoutForm({ customer, errors, onChange }: CheckoutFormProps) {
   const inputClass = (hasError: boolean) =>
-    `mt-1.5 w-full rounded-lg border px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+    `mt-1.5 w-full border px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#525252]/50 focus:outline-none focus:ring-1 ${
       hasError
         ? "border-rose-400 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-200"
-        : "border-slate-300 bg-white focus:border-[#0da0d8] focus:ring-[#0da0d8]/20"
+        : "border-[#E4DDD3] bg-white focus:border-[#111111] focus:ring-[#111111]"
     }`;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-6">
-      <h2 className="text-lg font-bold text-slate-900">
-        1. Customer &amp; Billing Information
+    <div className="border border-[#E4DDD3] bg-white p-6 sm:p-8">
+      <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-[#8D6E3F]">
+        Step 01
+      </p>
+      <h2 className="mt-1 font-display text-xl font-medium text-[#111111]">
+        Customer &amp; Dispatch Details
       </h2>
       <p className="mt-1 text-xs text-slate-500">
         Enter customer and dispatch address details for order processing.
